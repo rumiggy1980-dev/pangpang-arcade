@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>인류 진화: 신의 영역 (Human Evolution: Realm of Gods)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel, Jua & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 15%, #1e1b4b 0%, #090d16 60%, #03050a 100%);
+        }
+
+        .font-game {
+            font-family: 'Jua', sans-serif;
+        }
+
+        .font-myth {
+            font-family: 'Cinzel', 'Noto Sans KR', serif;
+        }
+
+        /* 황금 신화 스타일 버튼 */
+        .btn-divine {
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            box-shadow: 0 5px 0 #78350f, 0 10px 25px rgba(245, 158, 11, 0.45);
+            transition: all 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-divine:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #78350f, 0 14px 30px rgba(251, 191, 36, 0.6);
+            filter: brightness(1.08);
+        }
+
+        .btn-divine:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #78350f, 0 5px 12px rgba(245, 158, 11, 0.35);
+        }
+
+        /* 스크롤바 숨김 처리 (진화 가이드 바) */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col items-center justify-between p-2 sm:p-3 text-slate-100">
+
+    <!-- 상단 HUD: 점수, 최고 점수, 다음 오브 미리보기, 컨트롤 버튼 -->
+    <header class="w-full max-w-xl flex items-center justify-between bg-slate-900/80 backdrop-blur-md border border-amber-400/40 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-[0_0_25px_rgba(251,191,36,0.15)] z-10">
+        <!-- 현재 점수 & 최고 점수 -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400/20 to-indigo-500/30 border border-amber-400/50 flex items-center justify-center text-lg sm:text-xl shadow-inner">
+                ⚡
+            </div>
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-bold text-amber-300/90">진화 점수</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/30 text-amber-200">
+                        최고 <span id="bestScoreDisplay">0</span>
+                    </span>
+                </div>
+                <div id="scoreDisplay" class="font-game text-xl sm:text-2xl text-white leading-none mt-0.5 tracking-wide">0</div>
+            </div>
+        </div>
+
+        <!-- NEXT(다음 진화체) 미리보기 -->
+        <div class="flex items-center gap-2 bg-slate-950/80 border border-amber-400/40 rounded-xl px-2.5 py-1 shadow-inner">
+            <div class="text-right">
+                <div class="text-[9px] font-black text-amber-400 tracking-widest">NEXT</div>
+                <div id="nextNameDisplay" class="text-[11px] sm:text-xs font-bold text-slate-200 leading-tight">원시세포</div>
+            </div>
+            <canvas id="nextCanvas" width="38" height="38" class="w-9 h-9 rounded-full bg-slate-900 border border-amber-400/40"></canvas>
+        </div>
+
+        <!-- 사운드 & 초기화 버튼 -->
+        <div class="flex items-center gap-1.5">
+            <button id="muteBtn" title="효과음 켜기/끄기" aria-label="효과음 켜기/끄기" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-amber-400/30 text-amber-300 transition active:scale-95">
+                <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+            </button>
+            <button id="topRestartBtn" title="처음부터 다시하기" class="px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold text-[11px] sm:text-xs transition active:scale-95">
+                초기화
+            </button>
+        </div>
+    </header>
+
+    <!-- 11단계 진화 계보 가이드 바 -->
+    <div class="w-full max-w-xl bg-slate-900/75 backdrop-blur-sm border border-indigo-400/25 rounded-xl px-2 py-1 my-1 shadow flex items-center gap-1.5 overflow-x-auto no-scrollbar z-10">
+        <span class="text-[10px] font-black text-amber-400 shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/30">
+            진화단계
+        </span>
+        <div id="evolutionGuideBar" class="flex items-center justify-between flex-1 gap-1 min-w-max">
+            <!-- JS에서 11단계 미니 아이콘 및 이름 자동 생성 -->
+        </div>
+    </div>
+
+    <!-- 메인 게임 캔버스 영역 (천상 에너지 격리 챔버) -->
+    <main id="canvasWrapper" class="relative w-full max-w-xl flex-1 min-h-0 flex items-center justify-center">
+        <canvas id="gameCanvas" class="block w-full h-full cursor-pointer"></canvas>
+
+        <!-- 게임 오버 모달 -->
+        <div id="gameOverModal" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-md rounded-2xl flex items-center justify-center p-4 z-30">
+            <div class="bg-gradient-to-b from-slate-900 to-indigo-950 border-2 border-amber-400/70 rounded-3xl p-6 w-full max-w-xs text-center shadow-[0_0_40px_rgba(251,191,36,0.3)]">
+                <div class="text-4xl mb-1">🌌⚡</div>
+                <div class="inline-block px-3 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold mb-1">
+                    에너지 챔버 한계 초과!
+                </div>
+                <h2 class="font-game text-3xl sm:text-4xl text-white mb-4">진화 종료</h2>
+
+                <!-- 최고 도달 진화체 쇼케이스 -->
+                <div class="bg-slate-950/70 border border-amber-400/30 rounded-2xl p-3 mb-3 flex items-center justify-center gap-3">
+                    <canvas id="highestOrbCanvas" width="48" height="48" class="w-12 h-12 rounded-full bg-slate-900 border border-amber-400/40"></canvas>
+                    <div class="text-left">
+                        <div class="text-[11px] font-bold text-amber-300/80">최고 도달 단계</div>
+                        <div id="highestStageText" class="font-game text-xl text-amber-300">원시세포</div>
+                    </div>
+                </div>
+
+                <!-- 점수 요약 -->
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                    <div class="bg-slate-950/70 border border-slate-700 rounded-xl p-2.5">
+                        <div class="text-[11px] text-slate-400 font-bold">최종 점수</div>
+                        <div id="finalScoreText" class="font-game text-2xl text-white mt-0.5">0</div>
+                    </div>
+                    <div class="bg-slate-950/70 border border-slate-700 rounded-xl p-2.5">
+                        <div class="text-[11px] text-slate-400 font-bold">최고 기록</div>
+                        <div id="finalBestText" class="font-game text-2xl text-amber-400 mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <div id="newRecordBanner" class="hidden mb-3 py-1.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-xs font-black shadow">
+                    👑 새로운 신화적 최고 기록 달성!
+                </div>
+
+                <button id="modalRestartBtn" class="btn-divine w-full font-game text-xl sm:text-2xl text-slate-950 py-3 rounded-2xl cursor-pointer">
+                    다시 진화하기
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 하단 조작 안내 -->
+    <footer class="w-full max-w-xl text-center text-[11px] font-medium text-indigo-200/70 mt-1">
+        마우스 또는 터치로 위치를 조준해 떨어뜨리세요 · <span class="text-amber-300 font-bold">제우스 + 제우스 = 천상계 승천! (+5,000점)</span>
+    </footer>
+
+    <script>
+        /**
+         * 인류 진화: 신의 영역 (Human Evolution: Realm of Gods)
+         * - 11단계 진화 체계:
+         *   1. 원시세포 -> 2. 유인원 -> 3. 원시인 -> 4. 현대인 -> 5. 사이보그
+         *   -> 6. 휴머노이드 로봇 -> 7. 초지능 AI -> 8. 헤르메스 -> 9. 아테나 -> 10. 포세이돈 -> 11. 제우스
+         * - 제우스 + 제우스 합체 시 '천상계 승천!(Ascension Bonus!)' 초신성 폭발 & +5000점 & 공간 확보
+         * - 8서브스텝 2D 물리 엔진 + 맞춤형 벡터 일러스트 렌더링 + Web Audio API 신화풍 사운드
+         */
+
+        // ==========================================
+        // 1. 11단계 진화 데이터 정의
+        // ==========================================
+        const STAGES = [
+            { tier: 0,  name: '원시세포',        short: '세포',     radiusRatio: 0.044, score: 5,    primary: '#06b6d4', secondary: '#67e8f9', aura: 'rgba(6, 182, 212, 0.45)',   isGod: false },
+            { tier: 1,  name: '유인원',          short: '유인원',   radiusRatio: 0.057, score: 12,   primary: '#92400e', secondary: '#d97706', aura: 'rgba(217, 119, 6, 0.35)',   isGod: false },
+            { tier: 2,  name: '원시인',          short: '원시인',   radiusRatio: 0.072, score: 25,   primary: '#ea580c', secondary: '#fdba74', aura: 'rgba(234, 88, 12, 0.38)',   isGod: false },
+            { tier: 3,  name: '현대인',          short: '현대인',   radiusRatio: 0.088, score: 50,   primary: '#3b82f6', secondary: '#93c5fd', aura: 'rgba(59, 130, 246, 0.42)',  isGod: false },
+            { tier: 4,  name: '사이보그',        short: '사이보그', radiusRatio: 0.105, score: 100,  primary: '#64748b', secondary: '#f43f5e', aura: 'rgba(244, 63, 94, 0.45)',   isGod: false },
+            { tier: 5,  name: '휴머노이드 로봇', short: '로봇',     radiusRatio: 0.123, score: 200,  primary: '#e2e8f0', secondary: '#38bdf8', aura: 'rgba(56, 189, 248, 0.5)',   isGod: false },
+            { tier: 6,  name: '초지능 AI',       short: '초지능AI', radiusRatio: 0.143, score: 400,  primary: '#8b5cf6', secondary: '#22d3ee', aura: 'rgba(168, 85, 247, 0.58)',  isGod: false },
+            { tier: 7,  name: '헤르메스',        short: '헤르메스', radiusRatio: 0.164, score: 750,  primary: '#f59e0b', secondary: '#fef08a', aura: 'rgba(251, 191, 36, 0.6)',   isGod: true  },
+            { tier: 8,  name: '아테나',          short: '아테나',   radiusRatio: 0.186, score: 1200, primary: '#10b981', secondary: '#fde047', aura: 'rgba(16, 185, 129, 0.62)',  isGod: true  },
+            { tier: 9,  name: '포세이돈',        short: '포세이돈', radiusRatio: 0.210, score: 2000, primary: '#0284c7', secondary: '#7dd3fc', aura: 'rgba(14, 165, 233, 0.68)',  isGod: true  },
+            { tier: 10, name: '제우스',          short: '제우스',   radiusRatio: 0.236, score: 3500, primary: '#facc15', secondary: '#ffffff', aura: 'rgba(253, 224, 71, 0.85)',  isGod: true  }
+        ];
+
+        // 드로퍼에서 스폰되는 초기 단계 (1~5단계: 원시세포 ~ 사이보그)
+        const MAX_SPAWN_TIER = 4;
+
+        // ==========================================
+        // 2. Web Audio API 신화 & SF 사운드 합성기
+        // ==========================================
+        class CosmicSoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            // 오브 드롭 효과음 ("뿅!")
+            playDrop() {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(180, now + 0.09);
+
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } catch (e) {}
+            }
+
+            // 진화 합체 효과음 (단계가 높을수록 맑고 웅장한 하모닉 차임)
+            playMerge(tier) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+
+                    // 기본 상승 차임
+                    const baseFreq = 280 + tier * 52;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = tier >= 4 ? 'triangle' : 'sine';
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 0.14);
+
+                    gain.gain.setValueAtTime(0.32, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.17);
+
+                    // 그리스 신 등급(8단계 이상: 헤르메스~제우스) 도달 시 천상계 하모닉 화음!
+                    if (STAGES[tier].isGod) {
+                        const chord = tier === 10
+                            ? [523.25, 659.25, 783.99, 1046.50, 1318.51] // 제우스 C 메이저9 웅장한 화음
+                            : [440.00, 554.37, 659.25, 880.00];         // 신화 A 메이저 천상 화음
+
+                        chord.forEach((freq, idx) => {
+                            const hOsc = this.ctx.createOscillator();
+                            const hGain = this.ctx.createGain();
+                            hOsc.type = 'sine';
+                            hOsc.frequency.setValueAtTime(freq, now + idx * 0.045);
+
+                            hGain.gain.setValueAtTime(0.18, now + idx * 0.045);
+                            hGain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.55);
+
+                            hOsc.connect(hGain);
+                            hGain.connect(this.ctx.destination);
+                            hOsc.start(now + idx * 0.045);
+                            hOsc.stop(now + idx * 0.045 + 0.56);
+                        });
+                    }
+                } catch (e) {}
+            }
+
+            // 제우스 + 제우스 '천상계 승천!' 초신성 팡파레
+            playAscension() {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const fanfare = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+                    fanfare.forEach((freq, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+
+                        gain.gain.setValueAtTime(0.26, now + i * 0.06);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.85);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + i * 0.06);
+                        osc.stop(now + i * 0.06 + 0.86);
+                    });
+                } catch (e) {}
+            }
+
+            // 게임 오버 사운드
+            playGameOver() {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    [329.63, 293.66, 261.63, 196.00].forEach((freq, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.13);
+
+                        gain.gain.setValueAtTime(0.14, now + i * 0.13);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.13 + 0.24);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + i * 0.13);
+                        osc.stop(now + i * 0.13 + 0.25);
+                    });
+                } catch (e) {}
+            }
+        }
+
+        // ==========================================
+        // 3. DOM 요소 및 전역 상태
+        // ==========================================
+        const wrapper = document.getElementById('canvasWrapper');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const nextCanvas = document.getElementById('nextCanvas');
+        const nextCtx = nextCanvas.getContext('2d');
+        const nextNameDisplay = document.getElementById('nextNameDisplay');
+
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+        const evolutionGuideBar = document.getElementById('evolutionGuideBar');
+
+        const gameOverModal = document.getElementById('gameOverModal');
+        const highestOrbCanvas = document.getElementById('highestOrbCanvas');
+        const highestOrbCtx = highestOrbCanvas.getContext('2d');
+        const highestStageText = document.getElementById('highestStageText');
+        const finalScoreText = document.getElementById('finalScoreText');
+        const finalBestText = document.getElementById('finalBestText');
+        const newRecordBanner = document.getElementById('newRecordBanner');
+
+        const muteBtn = document.getElementById('muteBtn');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+        const topRestartBtn = document.getElementById('topRestartBtn');
+        const modalRestartBtn = document.getElementById('modalRestartBtn');
+
+        const sound = new CosmicSoundEngine();
+        const STORAGE_KEY = 'human_evolution_gods_best_v1';
+        let bestScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+        bestScoreDisplay.textContent = bestScore;
+
+        // 캔버스 및 에너지 격리 챔버(유리병) 치수
+        let cw = 0;
+        let ch = 0;
+        const chamber = {
+            x: 0,
+            y: 0,
+            width: 340,
+            height: 460,
+            dangerY: 0,
+            dropY: 0
+        };
+
+        // 우주 배경 별 & 부유 빛 입자
+        let stars = [];
+        let ambientDust = [];
+
+        // 게임 플레이 엔티티
+        let orbs = [];
+        let particles = [];
+        let shockwaves = [];
+        let floatingTexts = [];
+
+        let score = 0;
+        let highestTierReached = 0;
+        let currentTier = 0;
+        let nextTier = 0;
+        let aimX = 0;
+        let isDragging = false;
+        let canDrop = true;
+        let dropCooldown = 0;
+        const DROP_COOLDOWN_DURATION = 0.45;
+
+        let dangerTimer = 0;
+        const DANGER_LIMIT = 2.5;
+        let isGameOver = false;
+        let screenShake = 0;
+        let animTime = 0;
+        let lastFrameTime = 0;
+        let rafId = null;
+        let nextOrbId = 1;
+
+        // ==========================================
+        // 4. 11단계 맞춤형 벡터 일러스트 렌더러
+        // ==========================================
+        function drawEvolutionOrb(c, x, y, r, tier, rotation = 0, scale = 1, time = 0) {
+            const st = STAGES[tier];
+            c.save();
+            c.translate(x, y);
+            c.scale(scale, scale);
+
+            // 1. 신화/AI 등급 전용 외곽 오라 및 후광
+            if (tier >= 6) {
+                const pulse = 1 + Math.sin(time * 4 + tier) * 0.06;
+                const auraGrad = c.createRadialGradient(0, 0, r * 0.75, 0, 0, r * 1.28 * pulse);
+                auraGrad.addColorStop(0, st.aura);
+                auraGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                c.fillStyle = auraGrad;
+                c.beginPath();
+                c.arc(0, 0, r * 1.28 * pulse, 0, Math.PI * 2);
+                c.fill();
+            }
+
+            // 제우스(10) & 초지능 AI(6) 회전 마법진/데이터 링
+            if (tier === 10 || tier === 6) {
+                c.save();
+                c.rotate(time * (tier === 10 ? 0.6 : -0.9));
+                c.strokeStyle = tier === 10 ? 'rgba(253, 224, 71, 0.55)' : 'rgba(34, 211, 238, 0.5)';
+                c.lineWidth = Math.max(1.2, r * 0.04);
+                c.setLineDash([r * 0.25, r * 0.15]);
+                c.beginPath();
+                c.arc(0, 0, r * 1.12, 0, Math.PI * 2);
+                c.stroke();
+                c.restore();
+            }
+
+            c.rotate(rotation);
+
+            // 2. 기본 오브 구체 배경 그라데이션
+            const bgGrad = c.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+            bgGrad.addColorStop(0, st.secondary);
+            bgGrad.addColorStop(0.55, st.primary);
+            bgGrad.addColorStop(1, '#0f172a');
+
+            c.beginPath();
+            c.arc(0, 0, r, 0, Math.PI * 2);
+            c.fillStyle = bgGrad;
+            c.fill();
+
+            // 3. 각 진화 단계별 고유 캐릭터 & 상징 일러스트
+            c.save();
+            c.beginPath();
+            c.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+            c.clip();
+
+            switch (tier) {
+                case 0: // 1. 원시세포 (Primordial Cell): 반투명 세포막, 핵, 미토콘드리아 점들
+                    c.fillStyle = 'rgba(207, 250, 254, 0.35)';
+                    c.beginPath();
+                    c.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+                    c.fill();
+                    // 중심 세포핵
+                    c.fillStyle = '#0e7490';
+                    c.beginPath();
+                    c.arc(-r * 0.08, -r * 0.05, r * 0.32, 0, Math.PI * 2);
+                    c.fill();
+                    c.fillStyle = '#a5f3fc';
+                    c.beginPath();
+                    c.arc(-r * 0.16, -r * 0.12, r * 0.1, 0, Math.PI * 2);
+                    c.fill();
+                    // 세포 소기관
+                    c.fillStyle = '#ecfeff';
+                    c.beginPath();
+                    c.arc(r * 0.38, r * 0.25, r * 0.09, 0, Math.PI * 2);
+                    c.arc(-r * 0.35, r * 0.38, r * 0.08, 0, Math.PI * 2);
+                    c.arc(r * 0.32, -r * 0.36, r * 0.08, 0, Math.PI * 2);
+                    c.fill();
+                    break;
+
+                case 1: // 2. 유인원 (Ape): 귀여운 갈색 원숭이/유인원 얼굴
+                    // 양쪽 귀
+                    c.fillStyle = '#78350f';
+                    c.beginPath();
+                    c.arc(-r * 0.75, 0, r * 0.26, 0, Math.PI * 2);
+                    c.arc(r * 0.75, 0, r * 0.26, 0, Math.PI * 2);
+                    c.fill();
+                    // 베이지색 얼굴 안쪽 마스크
+                    c.fillStyle = '#fde68a';
+                    c.beginPath();
+                    c.ellipse(0, r * 0.14, r * 0.56, r * 0.48, 0, 0, Math.PI * 2);
+                    c.arc(-r * 0.22, -r * 0.16, r * 0.28, 0, Math.PI * 2);
+                    c.arc(r * 0.22, -r * 0.16, r * 0.28, 0, Math.PI * 2);
+                    c.fill();
+                    // 눈 & 웃는 입
+                    drawCuteFace(c, r, -r * 0.14, '#1e293b', true);
+                    break;
+
+                case 2: // 3. 원시인 (Caveman): 덥수룩한 머리카락과 뼈다귀 장식
+                    // 피부색 얼굴
+                    c.fillStyle = '#fed7aa';
+                    c.beginPath();
+                    c.arc(0, r * 0.08, r * 0.65, 0, Math.PI * 2);
+                    c.fill();
+                    // 덥수룩한 갈색 머리카락
+                    c.fillStyle = '#431407';
+                    c.beginPath();
+                    c.arc(0, -r * 0.25, r * 0.72, Math.PI, 0);
+                    c.lineTo(r * 0.65, -r * 0.05);
+                    c.lineTo(r * 0.35, -r * 0.22);
+                    c.lineTo(0, -r * 0.02);
+                    c.lineTo(-r * 0.35, -r * 0.22);
+                    c.lineTo(-r * 0.65, -r * 0.05);
+                    c.closePath();
+                    c.fill();
+                    // 머리 위 작은 뼈다귀 핀
+                    c.fillStyle = '#ffffff';
+                    c.fillRect(-r * 0.24, -r * 0.62, r * 0.48, r * 0.1);
+                    c.beginPath();
+                    c.arc(-r * 0.26, -r * 0.62, r * 0.07, 0, Math.PI * 2);
+                    c.arc(-r * 0.26, -r * 0.52, r * 0.07, 0, Math.PI * 2);
+                    c.arc(r * 0.26, -r * 0.62, r * 0.07, 0, Math.PI * 2);
+                    c.arc(r * 0.26, -r * 0.52, r * 0.07, 0, Math.PI * 2);
+                    c.fill();
+                    drawCuteFace(c, r, r * 0.06, '#1e293b', false);
+                    break;
+
+                case 3: // 4. 현대인 (Modern Human): 헤드셋과 세련된 헤어스타일
+                    // 얼굴
+                    c.fillStyle = '#ffedd5';
+                    c.beginPath();
+                    c.arc(0, r * 0.08, r * 0.64, 0, Math.PI * 2);
+                    c.fill();
+                    // 단정한 헤어
+                    c.fillStyle = '#1e293b';
+                    c.beginPath();
+                    c.arc(0, -r * 0.18, r * 0.68, Math.PI * 0.95, Math.PI * 0.05);
+                    c.quadraticCurveTo(0, -r * 0.05, -r * 0.65, -r * 0.1);
+                    c.fill();
+                    // 네온 블루 헤드폰
+                    c.strokeStyle = '#38bdf8';
+                    c.lineWidth = Math.max(2, r * 0.09);
+                    c.beginPath();
+                    c.arc(0, -r * 0.05, r * 0.76, Math.PI * 1.05, Math.PI * 1.95);
+                    c.stroke();
+                    c.fillStyle = '#0284c7';
+                    c.beginPath();
+                    c.roundRect(-r * 0.86, -r * 0.18, r * 0.2, r * 0.36, 4);
+                    c.roundRect(r * 0.66, -r * 0.18, r * 0.2, r * 0.36, 4);
+                    c.fill();
+                    drawCuteFace(c, r, r * 0.08, '#0f172a', false);
+                    break;
+
+                case 4: // 5. 사이보그 (Cyborg): 좌측 인간 얼굴 + 우측 크롬 메탈 & 붉은 스캐너 눈
+                    // 좌측 인간 피부
+                    c.fillStyle = '#fed7aa';
+                    c.beginPath();
+                    c.arc(0, 0, r * 0.72, Math.PI * 0.5, Math.PI * 1.5);
+                    c.fill();
+                    // 우측 메탈 크롬 장갑
+                    c.fillStyle = '#94a3b8';
+                    c.beginPath();
+                    c.arc(0, 0, r * 0.72, -Math.PI * 0.5, Math.PI * 0.5);
+                    c.fill();
+                    // 중앙 경계선
+                    c.strokeStyle = '#334155';
+                    c.lineWidth = Math.max(1.5, r * 0.05);
+                    c.beginPath();
+                    c.moveTo(0, -r * 0.72);
+                    c.lineTo(0, r * 0.72);
+                    c.stroke();
+                    // 좌측 인간 눈
+                    c.fillStyle = '#1e293b';
+                    c.beginPath();
+                    c.arc(-r * 0.28, -r * 0.04, r * 0.09, 0, Math.PI * 2);
+                    c.fill();
+                    // 우측 발광 레드 사이버 바이저 아이
+                    c.fillStyle = '#f43f5e';
+                    c.shadowColor = '#f43f5e';
+                    c.shadowBlur = 8;
+                    c.beginPath();
+                    c.roundRect(r * 0.12, -r * 0.13, r * 0.36, r * 0.18, 4);
+                    c.fill();
+                    c.shadowBlur = 0;
+                    break;
+
+                case 5: // 6. 휴머노이드 로봇 (Humanoid Robot): 화이트 티타늄 헬멧 + 블루 LED 바이저
+                    c.fillStyle = '#f8fafc';
+                    c.beginPath();
+                    c.roundRect(-r * 0.62, -r * 0.58, r * 1.24, r * 1.16, r * 0.36);
+                    c.fill();
+                    c.strokeStyle = '#94a3b8';
+                    c.lineWidth = 2;
+                    c.stroke();
+                    // 다크 바이저 스크린
+                    c.fillStyle = '#0f172a';
+                    c.beginPath();
+                    c.roundRect(-r * 0.48, -r * 0.24, r * 0.96, r * 0.42, r * 0.16);
+                    c.fill();
+                    // 빛나는 시안 LED 눈 2개
+                    c.fillStyle = '#38bdf8';
+                    c.shadowColor = '#38bdf8';
+                    c.shadowBlur = 8;
+                    c.beginPath();
+                    c.arc(-r * 0.22, -r * 0.03, r * 0.11, 0, Math.PI * 2);
+                    c.arc(r * 0.22, -r * 0.03, r * 0.11, 0, Math.PI * 2);
+                    c.fill();
+                    c.shadowBlur = 0;
+                    // 상단 안테나 핀
+                    c.fillStyle = '#38bdf8';
+                    c.beginPath();
+                    c.arc(0, -r * 0.72, r * 0.1, 0, Math.PI * 2);
+                    c.fill();
+                    break;
+
+                case 6: // 7. 초지능 AI (Superintelligence AI): 홀로그램 신경망 코어 & 디지털 천사 헤일로
+                    // 디지털 헤일로 링
+                    c.strokeStyle = '#22d3ee';
+                    c.lineWidth = Math.max(2, r * 0.06);
+                    c.beginPath();
+                    c.ellipse(0, -r * 0.56, r * 0.46, r * 0.14, 0, 0, Math.PI * 2);
+                    c.stroke();
+                    // 기하학적 다이아몬드 코어
+                    c.fillStyle = '#cffafe';
+                    c.beginPath();
+                    c.moveTo(0, -r * 0.42);
+                    c.lineTo(r * 0.38, 0);
+                    c.lineTo(0, r * 0.42);
+                    c.lineTo(-r * 0.38, 0);
+                    c.closePath();
+                    c.fill();
+                    // 코어 내부 눈동자
+                    c.fillStyle = '#4f46e5';
+                    c.beginPath();
+                    c.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+                    c.fill();
+                    c.fillStyle = '#ffffff';
+                    c.beginPath();
+                    c.arc(-r * 0.05, -r * 0.05, r * 0.06, 0, Math.PI * 2);
+                    c.fill();
+                    break;
+
+                case 7: // 8. 헤르메스 (Hermes): 날개 달린 황금 투구
+                    // 신성한 얼굴
+                    c.fillStyle = '#ffedd5';
+                    c.beginPath();
+                    c.arc(0, r * 0.12, r * 0.56, 0, Math.PI * 2);
+                    c.fill();
+                    // 황금 투구 돔
+                    c.fillStyle = '#fbbf24';
+                    c.beginPath();
+                    c.arc(0, -r * 0.12, r * 0.6, Math.PI, 0);
+                    c.fill();
+                    // 투구 양옆 하얀 날개 장식
+                    c.fillStyle = '#ffffff';
+                    c.beginPath();
+                    c.moveTo(-r * 0.55, -r * 0.18);
+                    c.quadraticCurveTo(-r * 0.95, -r * 0.55, -r * 0.85, -r * 0.05);
+                    c.closePath();
+                    c.moveTo(r * 0.55, -r * 0.18);
+                    c.quadraticCurveTo(r * 0.95, -r * 0.55, r * 0.85, -r * 0.05);
+                    c.closePath();
+                    c.fill();
+                    drawCuteFace(c, r * 0.88, r * 0.14, '#78350f', false);
+                    break;
+
+                case 8: // 9. 아테나 (Athena): 지혜의 여신, 코린토스 황금 투구 & 에메랄드 보석
+                    c.fillStyle = '#ffedd5';
+                    c.beginPath();
+                    c.arc(0, r * 0.12, r * 0.56, 0, Math.PI * 2);
+                    c.fill();
+                    // 코린토스 투구 & 붉은 깃털 장식
+                    c.fillStyle = '#f43f5e';
+                    c.beginPath();
+                    c.arc(0, -r * 0.58, r * 0.25, Math.PI, 0);
+                    c.fill();
+                    c.fillStyle = '#f59e0b';
+                    c.beginPath();
+                    c.arc(0, -r * 0.12, r * 0.6, Math.PI, 0);
+                    c.lineTo(r * 0.55, r * 0.15);
+                    c.lineTo(0, -r * 0.08);
+                    c.lineTo(-r * 0.55, r * 0.15);
+                    c.closePath();
+                    c.fill();
+                    // 투구 중앙 에메랄드 보석
+                    c.fillStyle = '#10b981';
+                    c.beginPath();
+                    c.arc(0, -r * 0.28, r * 0.1, 0, Math.PI * 2);
+                    c.fill();
+                    drawCuteFace(c, r * 0.88, r * 0.16, '#065f46', false);
+                    break;
+
+                case 9: // 10. 포세이돈 (Poseidon): 바다의 신, 황금 왕관, 푸른 수염 & 삼지창 모티프
+                    c.fillStyle = '#ffedd5';
+                    c.beginPath();
+                    c.arc(0, r * 0.06, r * 0.56, 0, Math.PI * 2);
+                    c.fill();
+                    // 풍성한 아쿠아/화이트 수염
+                    c.fillStyle = '#e0f2fe';
+                    c.beginPath();
+                    c.arc(0, r * 0.22, r * 0.56, 0, Math.PI);
+                    c.fill();
+                    // 황금 삼지창 왕관
+                    c.fillStyle = '#fbbf24';
+                    c.beginPath();
+                    c.moveTo(-r * 0.45, -r * 0.35);
+                    c.lineTo(-r * 0.45, -r * 0.72);
+                    c.lineTo(-r * 0.2, -r * 0.48);
+                    c.lineTo(0, -r * 0.78);
+                    c.lineTo(r * 0.2, -r * 0.48);
+                    c.lineTo(r * 0.45, -r * 0.72);
+                    c.lineTo(r * 0.45, -r * 0.35);
+                    c.closePath();
+                    c.fill();
+                    drawCuteFace(c, r * 0.88, r * 0.04, '#0369a1', false);
+                    break;
+
+                case 10: // 11. 제우스 (Zeus): 최고신, 눈부신 황금 월계관, 풍성한 백발 수염, 번개
+                    // 풍성한 백발 & 수염 구름
+                    c.fillStyle = '#ffffff';
+                    c.beginPath();
+                    c.arc(0, r * 0.18, r * 0.68, 0, Math.PI);
+                    c.arc(-r * 0.48, -r * 0.08, r * 0.28, 0, Math.PI * 2);
+                    c.arc(r * 0.48, -r * 0.08, r * 0.28, 0, Math.PI * 2);
+                    c.fill();
+                    // 얼굴
+                    c.fillStyle = '#ffedd5';
+                    c.beginPath();
+                    c.arc(0, 0, r * 0.52, 0, Math.PI * 2);
+                    c.fill();
+                    // 황금 월계관 & 중앙 번개 엠블럼
+                    c.strokeStyle = '#fde047';
+                    c.lineWidth = Math.max(2.5, r * 0.08);
+                    c.beginPath();
+                    c.arc(0, -r * 0.12, r * 0.58, Math.PI * 1.15, Math.PI * 1.85);
+                    c.stroke();
+                    // 이마 위 빛나는 번개 아이콘
+                    c.fillStyle = '#fef08a';
+                    c.beginPath();
+                    c.moveTo(r * 0.04, -r * 0.76);
+                    c.lineTo(-r * 0.12, -r * 0.48);
+                    c.lineTo(r * 0.02, -r * 0.48);
+                    c.lineTo(-r * 0.06, -r * 0.24);
+                    c.lineTo(r * 0.14, -r * 0.54);
+                    c.lineTo(0, -r * 0.54);
+                    c.closePath();
+                    c.fill();
+                    drawCuteFace(c, r * 0.86, 0, '#92400e', false);
+                    break;
+            }
+            c.restore();
+
+            // 4. 유리 구슬 반사 하이라이트 및 테두리
+            c.fillStyle = 'rgba(255, 255, 255, 0.32)';
+            c.beginPath();
+            c.ellipse(-r * 0.34, -r * 0.36, r * 0.2, r * 0.1, -0.65, 0, Math.PI * 2);
+            c.fill();
+
+            c.strokeStyle = st.isGod ? '#fde047' : 'rgba(255, 255, 255, 0.55)';
+            c.lineWidth = st.isGod ? Math.max(2, r * 0.055) : Math.max(1.5, r * 0.04);
+            c.beginPath();
+            c.arc(0, 0, r, 0, Math.PI * 2);
+            c.stroke();
+
+            c.restore();
+        }
+
+        // 공통 귀여운 눈/입 표정 헬퍼
+        function drawCuteFace(c, r, offsetY, color, isApe) {
+            const eyeX = r * 0.24;
+            const eyeR = Math.max(1.4, r * 0.075);
+
+            c.fillStyle = color;
+            c.beginPath();
+            c.arc(-eyeX, offsetY, eyeR, 0, Math.PI * 2);
+            c.arc(eyeX, offsetY, eyeR, 0, Math.PI * 2);
+            c.fill();
+
+            // 눈 반짝이
+            if (eyeR >= 2) {
+                c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.arc(-eyeX - eyeR * 0.3, offsetY - eyeR * 0.3, eyeR * 0.35, 0, Math.PI * 2);
+                c.arc(eyeX - eyeR * 0.3, offsetY - eyeR * 0.3, eyeR * 0.35, 0, Math.PI * 2);
+                c.fill();
+            }
+
+            // 입
+            c.strokeStyle = color;
+            c.lineWidth = Math.max(1.2, r * 0.05);
+            c.lineCap = 'round';
+            c.beginPath();
+            c.arc(0, offsetY + r * (isApe ? 0.18 : 0.12), r * 0.13, 0.15 * Math.PI, 0.85 * Math.PI);
+            c.stroke();
+        }
+
+        // ==========================================
+        // 5. 상단 진화 가이드 바 & NEXT 미리보기 렌더링
+        // ==========================================
+        function buildEvolutionGuideBar() {
+            evolutionGuideBar.innerHTML = '';
+            STAGES.forEach((st, idx) => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center gap-0.5 shrink-0';
+
+                const miniCanvas = document.createElement('canvas');
+                const size = 22;
+                const dpr = window.devicePixelRatio || 1;
+                miniCanvas.width = size * dpr;
+                miniCanvas.height = size * dpr;
+                miniCanvas.style.width = `${size}px`;
+                miniCanvas.style.height = `${size}px`;
+                const mCtx = miniCanvas.getContext('2d');
+                mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                drawEvolutionOrb(mCtx, size / 2, size / 2, 9, idx, 0, 1, 0);
+
+                const label = document.createElement('span');
+                label.className = `text-[10px] font-bold ${st.isGod ? 'text-amber-300' : 'text-slate-300'}`;
+                label.textContent = st.short;
+
+                item.appendChild(miniCanvas);
+                item.appendChild(label);
+
+                if (idx < STAGES.length - 1) {
+                    const arrow = document.createElement('span');
+                    arrow.className = 'text-[9px] text-slate-500 mx-0.5';
+                    arrow.textContent = '›';
+                    item.appendChild(arrow);
+                }
+
+                evolutionGuideBar.appendChild(item);
+            });
+        }
+        buildEvolutionGuideBar();
+
+        function updateNextOrbUI() {
+            const dpr = window.devicePixelRatio || 1;
+            const size = 38;
+            nextCanvas.width = size * dpr;
+            nextCanvas.height = size * dpr;
+            nextCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            nextCtx.clearRect(0, 0, size, size);
+
+            drawEvolutionOrb(nextCtx, size / 2, size / 2, 13, nextTier, 0, 1, 0);
+            nextNameDisplay.textContent = STAGES[nextTier].name;
+        }
+
+        // ==========================================
+        // 6. 반응형 캔버스 및 배경 별 초기화
+        // ==========================================
+        function initCosmosBackground() {
+            stars = [];
+            for (let i = 0; i < 65; i++) {
+                stars.push({
+                    x: Math.random() * cw,
+                    y: Math.random() * ch,
+                    r: 0.6 + Math.random() * 1.6,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 1.5 + Math.random() * 2.5,
+                    isGold: Math.random() > 0.72
+                });
+            }
+
+            ambientDust = [];
+            for (let i = 0; i < 18; i++) {
+                ambientDust.push({
+                    x: Math.random() * cw,
+                    y: Math.random() * ch,
+                    vy: -10 - Math.random() * 18,
+                    r: 1.5 + Math.random() * 2,
+                    alpha: 0.2 + Math.random() * 0.4
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            cw = rect.width;
+            ch = rect.height;
+
+            canvas.width = cw * dpr;
+            canvas.height = ch * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const topMargin = 72;
+            const bottomMargin = 12;
+            const availH = Math.max(260, ch - topMargin - bottomMargin);
+            const availW = Math.max(230, cw - 20);
+
+            chamber.height = availH;
+            chamber.width = Math.min(availW, chamber.height * 0.78);
+            chamber.x = (cw - chamber.width) / 2;
+            chamber.y = topMargin;
+            chamber.dropY = topMargin - 34;
+            chamber.dangerY = chamber.y + chamber.height * 0.15;
+
+            orbs.forEach(o => {
+                o.radius = getOrbRadius(o.tier);
+                o.mass = o.radius * o.radius;
+            });
+
+            aimX = clampAimX(aimX || cw / 2, currentTier);
+            if (stars.length === 0) initCosmosBackground();
+        }
+
+        function getOrbRadius(tier) {
+            return Math.round(chamber.width * STAGES[tier].radiusRatio);
+        }
+
+        function clampAimX(rawX, tier) {
+            const r = getOrbRadius(tier);
+            const minX = chamber.x + r + 4;
+            const maxX = chamber.x + chamber.width - r - 4;
+            return Math.max(minX, Math.min(maxX, rawX));
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            startNewGame();
+        });
+
+        // ==========================================
+        // 7. 게임 시작, 드롭 & 입력 제어
+        // ==========================================
+        function pickSpawnTier() {
+            // 1~5단계 (0: 원시세포 ~ 4: 사이보그) 가중치 랜덤 스폰
+            const weights = [34, 28, 19, 12, 7];
+            const total = weights.reduce((a, b) => a + b, 0);
+            let roll = Math.random() * total;
+            for (let i = 0; i <= MAX_SPAWN_TIER; i++) {
+                if (roll < weights[i]) return i;
+                roll -= weights[i];
+            }
+            return 0;
+        }
+
+        function startNewGame() {
+            resizeCanvas();
+            initCosmosBackground();
+
+            orbs = [];
+            particles = [];
+            shockwaves = [];
+            floatingTexts = [];
+
+            score = 0;
+            highestTierReached = 0;
+            scoreDisplay.textContent = '0';
+            dangerTimer = 0;
+            isGameOver = false;
+            canDrop = true;
+            dropCooldown = 0;
+            screenShake = 0;
+
+            currentTier = pickSpawnTier();
+            nextTier = pickSpawnTier();
+            aimX = cw / 2;
+            updateNextOrbUI();
+
+            gameOverModal.classList.add('hidden');
+            lastFrameTime = performance.now();
+
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(loop);
+        }
+
+        function releaseOrb() {
+            if (isGameOver || !canDrop) return;
+
+            sound.init();
+            sound.playDrop();
+
+            const r = getOrbRadius(currentTier);
+            const dropX = clampAimX(aimX, currentTier);
+
+            orbs.push({
+                id: nextOrbId++,
+                tier: currentTier,
+                x: dropX,
+                y: chamber.dropY,
+                vx: (Math.random() - 0.5) * 6,
+                vy: 65,
+                radius: r,
+                mass: r * r,
+                rotation: (Math.random() - 0.5) * 0.25,
+                vRot: 0,
+                scale: 1,
+                age: 0,
+                merged: false
+            });
+
+            if (currentTier > highestTierReached) {
+                highestTierReached = currentTier;
+            }
+
+            currentTier = nextTier;
+            nextTier = pickSpawnTier();
+            aimX = clampAimX(aimX, currentTier);
+            updateNextOrbUI();
+
+            canDrop = false;
+            dropCooldown = DROP_COOLDOWN_DURATION;
+        }
+
+        function getLocalX(clientX) {
+            const rect = canvas.getBoundingClientRect();
+            return clientX - rect.left;
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isGameOver) return;
+            aimX = clampAimX(getLocalX(e.clientX), currentTier);
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (isGameOver || e.button !== 0) return;
+            isDragging = true;
+            aimX = clampAimX(getLocalX(e.clientX), currentTier);
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (isDragging && !isGameOver) {
+                isDragging = false;
+                releaseOrb();
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (isGameOver) return;
+            if (e.touches.length > 0) {
+                isDragging = true;
+                aimX = clampAimX(getLocalX(e.touches[0].clientX), currentTier);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (isGameOver || !isDragging) return;
+            if (e.touches.length > 0) {
+                aimX = clampAimX(getLocalX(e.touches[0].clientX), currentTier);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+            if (isDragging && !isGameOver) {
+                isDragging = false;
+                releaseOrb();
+            }
+        });
+
+        muteBtn.addEventListener('click', () => {
+            const isMuted = sound.toggleMute();
+            soundOnIcon.classList.toggle('hidden', isMuted);
+            soundOffIcon.classList.toggle('hidden', !isMuted);
+        });
+
+        topRestartBtn.addEventListener('click', startNewGame);
+        modalRestartBtn.addEventListener('click', startNewGame);
+
+        // ==========================================
+        // 8. 이펙트 & 천상계 승천(제우스+제우스) 시스템
+        // ==========================================
+        function spawnMergeVisuals(x, y, tier, isAscension = false) {
+            const st = STAGES[tier];
+
+            shockwaves.push({
+                x,
+                y,
+                radius: st.radius * 0.4,
+                maxRadius: isAscension ? chamber.width * 0.95 : st.radius * 2.2,
+                alpha: 1,
+                color: isAscension ? '#fde047' : st.primary,
+                lineWidth: isAscension ? 6 : 3.5
+            });
+
+            const pCount = isAscension ? 48 : 14 + tier * 2;
+            for (let i = 0; i < pCount; i++) {
+                const angle = (Math.PI * 2 * i) / pCount + (Math.random() - 0.5) * 0.3;
+                const speed = isAscension
+                    ? 140 + Math.random() * 340
+                    : 85 + Math.random() * (130 + tier * 15);
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - (isAscension ? 40 : 60),
+                    size: (isAscension ? 4.5 : 3) + Math.random() * 3.5,
+                    alpha: 1,
+                    color: i % 2 === 0 ? st.primary : st.secondary
+                });
+            }
+
+            const text = isAscension
+                ? '⚡ 천상계 승천! +5,000 ⚡'
+                : (st.isGod ? `✨ ${st.name} 강림! +${st.score}` : `${st.name}! +${st.score}`);
+
+            floatingTexts.push({
+                x: Math.max(chamber.x + 65, Math.min(chamber.x + chamber.width - 65, x)),
+                y: y - 12,
+                vy: isAscension ? -55 : -68,
+                text,
+                color: isAscension ? '#fef08a' : (st.isGod ? '#fde047' : '#67e8f9'),
+                scale: isAscension ? 1.35 : (st.isGod ? 1.15 : 1.0),
+                alpha: 1
+            });
+        }
+
+        function addScore(pts) {
+            score += pts;
+            scoreDisplay.textContent = score;
+            if (score > bestScore) {
+                bestScore = score;
+                bestScoreDisplay.textContent = bestScore;
+                localStorage.setItem(STORAGE_KEY, bestScore.toString());
+            }
+        }
+
+        // ==========================================
+        // 9. 8서브스텝 2D 물리 시뮬레이션 & 합체 로직
+        // ==========================================
+        function update(dt) {
+            animTime += dt;
+
+            if (screenShake > 0) {
+                screenShake = Math.max(0, screenShake - dt * 38);
+            }
+
+            // 드롭 쿨타임 갱신
+            if (!canDrop) {
+                dropCooldown -= dt;
+                if (dropCooldown <= 0) canDrop = true;
+            }
+
+            // 배경 황금 먼지 부유 업데이트
+            for (const d of ambientDust) {
+                d.y += d.vy * dt;
+                if (d.y < 0) {
+                    d.y = ch;
+                    d.x = Math.random() * cw;
+                }
+            }
+
+            // 오브 팝 애니메이션 및 생존 시간 누적
+            for (const o of orbs) {
+                o.age += dt;
+                if (o.scale < 1) {
+                    o.scale = Math.min(1, o.scale + dt * 6.5);
+                }
+            }
+
+            // 8 서브스텝 물리 루프
+            const SUBSTEPS = 8;
+            const subDt = dt / SUBSTEPS;
+            const gravity = 1160;
+            const restitution = 0.22;
+            const damping = Math.pow(0.995, subDt * 60);
+
+            const leftWall = chamber.x;
+            const rightWall = chamber.x + chamber.width;
+            const floorY = chamber.y + chamber.height;
+
+            const mergePairs = [];
+
+            for (let step = 0; step < SUBSTEPS; step++) {
+                // 1. 중력 적분 및 벽/바닥 충돌
+                for (let i = 0; i < orbs.length; i++) {
+                    const o = orbs[i];
+                    if (o.merged) continue;
+
+                    o.vy += gravity * subDt;
+                    o.vx *= damping;
+                    o.vy *= damping;
+
+                    o.x += o.vx * subDt;
+                    o.y += o.vy * subDt;
+                    o.rotation += o.vRot * subDt;
+                    o.vRot *= 0.992;
+
+                    if (o.x - o.radius < leftWall) {
+                        o.x = leftWall + o.radius;
+                        o.vx = Math.abs(o.vx) * restitution;
+                        o.vRot = o.vy / o.radius;
+                    } else if (o.x + o.radius > rightWall) {
+                        o.x = rightWall - o.radius;
+                        o.vx = -Math.abs(o.vx) * restitution;
+                        o.vRot = -o.vy / o.radius;
+                    }
+
+                    if (o.y + o.radius > floorY) {
+                        o.y = floorY - o.radius;
+                        if (o.vy > 0) o.vy = -o.vy * restitution;
+                        o.vx *= 0.96;
+                        o.vRot = o.vx / o.radius;
+                    }
+                }
+
+                // 2. 원형 충돌 및 동일 단계 진화 합체 체크
+                for (let i = 0; i < orbs.length; i++) {
+                    const a = orbs[i];
+                    if (a.merged) continue;
+
+                    for (let j = i + 1; j < orbs.length; j++) {
+                        const b = orbs[j];
+                        if (b.merged) continue;
+
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const distSq = dx * dx + dy * dy;
+                        const minDist = a.radius + b.radius;
+
+                        if (distSq < minDist * minDist) {
+                            // 동일 단계 발견 -> 진화 합체 큐에 추가!
+                            if (a.tier === b.tier) {
+                                a.merged = true;
+                                b.merged = true;
+                                mergePairs.push({ a, b });
+                                break;
+                            }
+
+                            const dist = Math.sqrt(distSq) || 0.001;
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            const overlap = minDist - dist;
+
+                            const totalMass = a.mass + b.mass;
+                            const ratioA = b.mass / totalMass;
+                            const ratioB = a.mass / totalMass;
+
+                            const correction = overlap * 0.85;
+                            a.x -= nx * correction * ratioA;
+                            a.y -= ny * correction * ratioA;
+                            b.x += nx * correction * ratioB;
+                            b.y += ny * correction * ratioB;
+
+                            const rvx = b.vx - a.vx;
+                            const rvy = b.vy - a.vy;
+                            const velAlongNormal = rvx * nx + rvy * ny;
+
+                            if (velAlongNormal < 0) {
+                                const impulse = -(1 + restitution) * velAlongNormal / (1 / a.mass + 1 / b.mass);
+                                const ix = impulse * nx;
+                                const iy = impulse * ny;
+
+                                a.vx -= ix / a.mass;
+                                a.vy -= iy / a.mass;
+                                b.vx += ix / b.mass;
+                                b.vy += iy / b.mass;
+
+                                const tx = -ny;
+                                const ty = nx;
+                                const tangentVel = rvx * tx + rvy * ty;
+                                const friction = tangentVel * 0.08;
+                                a.vRot += friction / a.radius;
+                                b.vRot -= friction / b.radius;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. 진화 합체 결과 처리
+            if (mergePairs.length > 0) {
+                orbs = orbs.filter(o => !o.merged);
+
+                for (const pair of mergePairs) {
+                    const midX = (pair.a.x + pair.b.x) / 2;
+                    const midY = (pair.a.y + pair.b.y) / 2;
+
+                    // 최고 단계인 제우스(10) + 제우스(10) 합체 시 -> 천상계 승천(Ascension Bonus!)
+                    if (pair.a.tier === STAGES.length - 1) {
+                        addScore(5000);
+                        sound.playAscension();
+                        screenShake = 14;
+                        spawnMergeVisuals(midX, midY, 10, true);
+
+                        // 승천 충격파로 주변 오브들을 바깥쪽으로 시원하게 밀어냄
+                        for (const o of orbs) {
+                            const dx = o.x - midX;
+                            const dy = o.y - midY;
+                            const dist = Math.hypot(dx, dy) || 1;
+                            if (dist < chamber.width * 0.7) {
+                                const push = (1 - dist / (chamber.width * 0.7)) * 380;
+                                o.vx += (dx / dist) * push;
+                                o.vy += (dy / dist) * push - 140;
+                            }
+                        }
+                    } else {
+                        // 일반 진화 (다음 단계 탄생)
+                        const nextT = pair.a.tier + 1;
+                        if (nextT > highestTierReached) {
+                            highestTierReached = nextT;
+                        }
+
+                        const newR = getOrbRadius(nextT);
+                        const safeX = Math.max(leftWall + newR, Math.min(rightWall - newR, midX));
+                        const safeY = Math.min(floorY - newR, midY);
+
+                        orbs.push({
+                            id: nextOrbId++,
+                            tier: nextT,
+                            x: safeX,
+                            y: safeY,
+                            vx: (pair.a.vx + pair.b.vx) * 0.25,
+                            vy: -90,
+                            radius: newR,
+                            mass: newR * newR,
+                            rotation: 0,
+                            vRot: 0,
+                            scale: 0.4,
+                            age: 0.5,
+                            merged: false
+                        });
+
+                        addScore(STAGES[nextT].score);
+                        sound.playMerge(nextT);
+                        if (STAGES[nextT].isGod) screenShake = 7;
+                        spawnMergeVisuals(safeX, safeY, nextT, false);
+                    }
+                }
+            }
+
+            // 4. 데드라인 초과 판정 (2.5초 연속 초과 시 게임 오버)
+            let isOverflow = false;
+            for (const o of orbs) {
+                if (o.age > 0.85 && (o.y - o.radius) < chamber.dangerY) {
+                    isOverflow = true;
+                    break;
+                }
+            }
+
+            if (isOverflow) {
+                dangerTimer += dt;
+                if (dangerTimer >= DANGER_LIMIT) {
+                    triggerGameOver();
+                    return;
+                }
+            } else {
+                dangerTimer = Math.max(0, dangerTimer - dt * 2.2);
+            }
+
+            // 5. 이펙트 파티클/파동/텍스트 갱신
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 320 * dt;
+                p.alpha -= dt * 1.8;
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, dt * 10);
+                sw.alpha -= dt * 2.2;
+                if (sw.alpha <= 0) shockwaves.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.alpha -= dt * 1.1;
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        function triggerGameOver() {
+            isGameOver = true;
+            sound.playGameOver();
+
+            // 최고 도달 진화체 캔버스 렌더링
+            const dpr = window.devicePixelRatio || 1;
+            highestOrbCanvas.width = 48 * dpr;
+            highestOrbCanvas.height = 48 * dpr;
+            highestOrbCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            highestOrbCtx.clearRect(0, 0, 48, 48);
+            drawEvolutionOrb(highestOrbCtx, 24, 24, 17, highestTierReached, 0, 1, 0);
+
+            highestStageText.textContent = `${highestTierReached + 1}단계 · ${STAGES[highestTierReached].name}`;
+            finalScoreText.textContent = score;
+            finalBestText.textContent = bestScore;
+            newRecordBanner.classList.toggle('hidden', score === 0 || score < bestScore);
+
+            gameOverModal.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 10. 메인 캔버스 렌더링
+        // ==========================================
+        function render() {
+            ctx.save();
+
+            if (screenShake > 0) {
+                ctx.translate(
+                    (Math.random() - 0.5) * screenShake,
+                    (Math.random() - 0.5) * screenShake
+                );
+            }
+
+            ctx.clearRect(0, 0, cw, ch);
+
+            // 1. 밤하늘 반짝이는 별 & 황금 우주 입자
+            for (const s of stars) {
+                const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(animTime * s.speed + s.phase));
+                ctx.fillStyle = s.isGold ? `rgba(253, 224, 71, ${alpha})` : `rgba(224, 231, 255, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            for (const d of ambientDust) {
+                ctx.fillStyle = `rgba(251, 191, 36, ${d.alpha})`;
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. 미래형 황금 에너지 격리 챔버(유리병) 배경
+            ctx.save();
+            const vesselGrad = ctx.createLinearGradient(chamber.x, chamber.y, chamber.x, chamber.y + chamber.height);
+            vesselGrad.addColorStop(0, 'rgba(30, 27, 75, 0.42)');
+            vesselGrad.addColorStop(0.6, 'rgba(15, 23, 42, 0.58)');
+            vesselGrad.addColorStop(1, 'rgba(49, 46, 129, 0.68)');
+
+            ctx.fillStyle = vesselGrad;
+            ctx.beginPath();
+            ctx.roundRect(chamber.x, chamber.y, chamber.width, chamber.height, [8, 8, 24, 24]);
+            ctx.fill();
+
+            // 내부 미세 수직 홀로그램 그리드 라인
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.06)';
+            ctx.lineWidth = 1;
+            const cols = 5;
+            for (let c = 1; c < cols; c++) {
+                const gx = chamber.x + (chamber.width / cols) * c;
+                ctx.beginPath();
+                ctx.moveTo(gx, chamber.y + 8);
+                ctx.lineTo(gx, chamber.y + chamber.height - 8);
+                ctx.stroke();
+            }
+
+            // 좌측 에너지 쉴드 광택 반사
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.08)';
+            ctx.beginPath();
+            ctx.roundRect(chamber.x + 7, chamber.y + 12, 6, chamber.height - 30, 3);
+            ctx.fill();
+            ctx.restore();
+
+            // 3. 상단 붉은 맥동 위험 데드라인 & 2.5초 카운트다운
+            ctx.save();
+            const isDanger = dangerTimer > 0;
+            const pulseAlpha = isDanger ? 0.95 : 0.45 + 0.25 * Math.sin(animTime * 4);
+
+            ctx.beginPath();
+            ctx.setLineDash([7, 6]);
+            ctx.moveTo(chamber.x + 6, chamber.dangerY);
+            ctx.lineTo(chamber.x + chamber.width - 6, chamber.dangerY);
+            ctx.strokeStyle = `rgba(244, 63, 94, ${pulseAlpha})`;
+            ctx.lineWidth = isDanger ? 2.8 : 1.8;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (isDanger) {
+                const remain = Math.max(0, DANGER_LIMIT - dangerTimer).toFixed(1);
+                const ratio = Math.min(1, dangerTimer / DANGER_LIMIT);
+                const cx = chamber.x + chamber.width / 2;
+                const cy = chamber.dangerY;
+
+                ctx.fillStyle = 'rgba(136, 19, 55, 0.92)';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cx - 52, cy - 13, 104, 26, 13);
+                ctx.fill();
+                ctx.stroke();
+
+                // 진행 바
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+                ctx.beginPath();
+                ctx.roundRect(cx - 50, cy - 11, 100 * ratio, 22, 11);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffe4e6';
+                ctx.font = '900 12px "Noto Sans KR", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`⚠️ 한계 ${remain}s`, cx, cy + 1);
+            }
+            ctx.restore();
+
+            // 4. 드로퍼 조준 우주 광선(Cosmic Beam) & 대기 중인 진화 오브
+            if (!isGameOver && canDrop) {
+                const dropX = clampAimX(aimX, currentTier);
+                const r = getOrbRadius(currentTier);
+
+                // 수직 점선 우주 빔
+                ctx.save();
+                const beamGrad = ctx.createLinearGradient(dropX, chamber.dropY + r, dropX, chamber.y + chamber.height);
+                beamGrad.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+                beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0.08)');
+                ctx.strokeStyle = beamGrad;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(dropX, chamber.dropY + r + 2);
+                ctx.lineTo(dropX, chamber.y + chamber.height - 4);
+                ctx.stroke();
+                ctx.restore();
+
+                // 현재 진화 오브 렌더링
+                drawEvolutionOrb(ctx, dropX, chamber.dropY, r, currentTier, 0, 1, animTime);
+            }
+
+            // 5. 챔버 내부에 쌓인 진화 오브들 렌더링
+            for (const o of orbs) {
+                drawEvolutionOrb(ctx, o.x, o.y, o.radius, o.tier, o.rotation, o.scale, animTime);
+            }
+
+            // 6. 황금 에너지 격리 챔버 외곽 프레임 (U자형 황금 테두리 + 네온 글로우)
+            ctx.save();
+            ctx.shadowColor = 'rgba(251, 191, 36, 0.45)';
+            ctx.shadowBlur = 14;
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(chamber.x, chamber.y);
+            ctx.lineTo(chamber.x, chamber.y + chamber.height - 22);
+            ctx.quadraticCurveTo(chamber.x, chamber.y + chamber.height, chamber.x + 22, chamber.y + chamber.height);
+            ctx.lineTo(chamber.x + chamber.width - 22, chamber.y + chamber.height);
+            ctx.quadraticCurveTo(chamber.x + chamber.width, chamber.y + chamber.height, chamber.x + chamber.width, chamber.y + chamber.height - 22);
+            ctx.lineTo(chamber.x + chamber.width, chamber.y);
+            ctx.stroke();
+
+            // 상단 양끝 황금 에너지 노드 장식
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(chamber.x, chamber.y, 4.5, 0, Math.PI * 2);
+            ctx.arc(chamber.x + chamber.width, chamber.y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 7. 진화 충격파 링 & 파티클 & 텍스트 팝업
+            for (const sw of shockwaves) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = sw.color;
+                ctx.globalAlpha = Math.max(0, sw.alpha);
+                ctx.lineWidth = sw.lineWidth;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            for (const p of particles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            for (const ft of floatingTexts) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.font = `900 ${Math.round(18 * ft.scale)}px 'Jua', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#090d16';
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 11. 메인 루프
+        // ==========================================
+        function loop(timestamp) {
+            const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+            lastFrameTime = timestamp;
+
+            if (!isGameOver) {
+                update(dt);
+            }
+            render();
+
+            rafId = requestAnimationFrame(loop);
+        }
+    </script>
+
+    <!-- ===== 아케이드 홈 버튼 (메인 메뉴로) ===== -->
+    <a id="arcadeHomeBtn" href="../index.html" aria-label="메인 메뉴로 돌아가기" title="메인 메뉴로 돌아가기"
+       style="position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:inline-flex;align-items:center;gap:4px;padding:6px 10px 6px 8px;border-radius:999px;background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.28);color:#fff;font:700 12px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:0.2px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,0.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;touch-action:manipulation;opacity:0.6;transition:opacity 0.15s ease,transform 0.15s ease;">🏠 홈</a>
+    <script>
+    (function () {
+        var btn = document.getElementById('arcadeHomeBtn');
+        if (!btn) return;
+        ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'mousedown', 'click'].forEach(function (type) {
+            btn.addEventListener(type, function (e) { e.stopPropagation(); }, { passive: true });
+        });
+        btn.addEventListener('pointerenter', function () { btn.style.opacity = '1'; });
+        btn.addEventListener('pointerleave', function () { btn.style.opacity = '0.6'; });
+        btn.addEventListener('pointerdown', function () { btn.style.transform = 'scale(0.94)'; });
+        btn.addEventListener('pointerup', function () { btn.style.transform = 'scale(1)'; });
+    })();
+    </script>
+</body>
+</html>

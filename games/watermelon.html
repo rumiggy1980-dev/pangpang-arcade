@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>수박 만들기! 과일 합치기 퍼즐</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+            /* 따뜻한 파스텔 디저트 숍 / 과일 농장 배경 */
+            background: radial-gradient(circle at 50% 20%, #fffbeb 0%, #ffedd5 55%, #fed7aa 100%);
+        }
+
+        .font-game {
+            font-family: 'Jua', sans-serif;
+        }
+
+        /* 귀여운 도트 패턴 오버레이 */
+        .bg-dots {
+            background-image: radial-gradient(rgba(251, 146, 60, 0.16) 2px, transparent 2px);
+            background-size: 24px 24px;
+        }
+
+        /* 말랑말랑 아케이드 버튼 */
+        .btn-cute {
+            background: linear-gradient(180deg, #ff6b8b 0%, #f43f5e 100%);
+            box-shadow: 0 5px 0 #be123c, 0 10px 20px rgba(244, 63, 94, 0.3);
+            transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-cute:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #be123c, 0 14px 24px rgba(244, 63, 94, 0.4);
+            filter: brightness(1.05);
+        }
+
+        .btn-cute:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #be123c, 0 5px 10px rgba(244, 63, 94, 0.25);
+        }
+
+        /* 수박 탄생 축하 배지 애니메이션 */
+        @keyframes celebrateBounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.15) rotate(-4deg); }
+            75% { transform: scale(1.15) rotate(4deg); }
+        }
+        .animate-celebrate {
+            animation: celebrateBounce 0.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen bg-dots flex flex-col items-center justify-between p-2 sm:p-3">
+
+    <!-- 상단 헤더: 점수, NEXT 미리보기, 사운드 & 다시하기 -->
+    <header class="w-full max-w-lg flex items-center justify-between bg-white/90 backdrop-blur-md border-2 border-amber-300 rounded-2xl px-3.5 py-2 shadow-md z-10">
+        <!-- 현재 점수 & 최고 점수 -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-400 to-amber-400 flex items-center justify-center text-2xl shadow-inner">
+                🍉
+            </div>
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold text-amber-800">현재 점수</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-900">
+                        최고 <span id="highScoreDisplay">0</span>
+                    </span>
+                </div>
+                <div id="scoreDisplay" class="font-game text-2xl sm:text-3xl text-slate-800 leading-none mt-0.5">0</div>
+            </div>
+        </div>
+
+        <!-- NEXT(다음 과일) 미리보기 박스 -->
+        <div class="flex items-center gap-2 bg-amber-50 border-2 border-amber-300 rounded-xl px-2.5 py-1 shadow-inner">
+            <div class="text-right">
+                <div class="text-[10px] font-black text-amber-600 tracking-wider">NEXT</div>
+                <div id="nextFruitName" class="text-xs font-extrabold text-slate-700 leading-tight">체리</div>
+            </div>
+            <canvas id="nextPreviewCanvas" width="38" height="38" class="w-9 h-9 rounded-full bg-white border border-amber-200 shadow-sm"></canvas>
+        </div>
+
+        <!-- 컨트롤 버튼 (사운드 / 다시하기) -->
+        <div class="flex items-center gap-1.5">
+            <button id="soundToggleBtn" title="효과음 켜기/끄기" aria-label="효과음 켜기/끄기" class="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 transition active:scale-95">
+                <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+            </button>
+            <button id="restartTopBtn" title="처음부터 다시하기" aria-label="처음부터 다시하기" class="px-2.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-700 font-bold text-xs transition active:scale-95">
+                다시하기
+            </button>
+        </div>
+    </header>
+
+    <!-- 진화 순서도 바 (체리 -> ... -> 수박) -->
+    <div class="w-full max-w-lg bg-white/80 backdrop-blur-sm border border-amber-200 rounded-xl px-2 py-1 my-1.5 shadow-sm flex items-center justify-between overflow-x-auto">
+        <span class="text-[10px] font-black text-amber-700 shrink-0 mr-1.5">진화순서</span>
+        <div id="evolutionBar" class="flex items-center justify-between flex-1 gap-0.5 text-xs sm:text-sm">
+            <!-- JS에서 10단계 진화 트리 자동 렌더링 -->
+        </div>
+    </div>
+
+    <!-- 메인 게임 캔버스 컨테이너 (유리병 무대) -->
+    <main id="canvasContainer" class="relative w-full max-w-lg flex-1 min-h-0 flex items-center justify-center">
+        <canvas id="gameCanvas" class="block w-full h-full rounded-2xl cursor-pointer"></canvas>
+
+        <!-- 게임 오버 오버레이 모달 -->
+        <div id="gameOverModal" class="hidden absolute inset-0 bg-amber-950/65 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center p-5 text-center z-20">
+            <div class="bg-white/95 border-4 border-amber-300 rounded-3xl p-6 w-full max-w-xs shadow-2xl">
+                <div class="text-4xl mb-1">🧺💦</div>
+                <div class="inline-block px-3 py-0.5 rounded-full bg-rose-100 text-rose-600 text-xs font-extrabold mb-1">
+                    과일이 유리병 밖으로 넘쳤어요!
+                </div>
+                <h2 class="font-game text-4xl text-slate-800 mb-4">게임 오버</h2>
+
+                <div class="grid grid-cols-2 gap-2.5 mb-3">
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-amber-700">최종 점수</div>
+                        <div id="finalScoreText" class="font-game text-2xl sm:text-3xl text-rose-600 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-amber-700">최고 점수</div>
+                        <div id="finalHighScoreText" class="font-game text-2xl sm:text-3xl text-amber-600 mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <div id="newRecordBadge" class="hidden mb-4 py-1.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-white text-xs font-extrabold shadow">
+                    🎉 새로운 최고 기록 달성!
+                </div>
+
+                <button id="modalRestartBtn" class="btn-cute w-full font-game text-2xl text-white py-3.5 rounded-2xl cursor-pointer">
+                    다시 도전하기!
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 하단 조작 안내 -->
+    <footer class="w-full max-w-lg text-center text-[11px] font-bold text-amber-900/75 mt-1">
+        마우스 이동 또는 터치 드래그로 위치를 정하고 떼면 과일이 떨어집니다!
+    </footer>
+
+    <script>
+        /**
+         * 수박 만들기! (Suika Game Style Fruit Merge Physics Puzzle)
+         * - 10단계 과일 진화 시스템 (체리 -> 딸기 -> 포도 -> 귤 -> 사과 -> 배 -> 복숭아 -> 파인애플 -> 멜론 -> 수박)
+         * - 커스텀 2D 강체 원형 물리 엔진 (8회 서브스텝 반복 해결로 겹침/터널링 방지, 회전 및 마찰 구현)
+         * - 귀여운 표정이 담긴 벡터 일러스트 과일 렌더링 (Canvas 2D)
+         * - 데드라인 초과 시 2.5초 카운트다운 게이지 및 게임 오버 처리
+         */
+
+        // ==========================================
+        // 1. 10단계 과일 데이터 정의
+        // ==========================================
+        // radiusRatio는 유리병 너비(jar.width) 대비 비율로 반응형 크기 자동 계산
+        const FRUITS = [
+            { level: 0, name: '체리',     emoji: '🍒', radiusRatio: 0.044, score: 2,   body: '#e11d48', light: '#fda4af', dark: '#9f1239', stem: '#16a34a' },
+            { level: 1, name: '딸기',     emoji: '🍓', radiusRatio: 0.058, score: 4,   body: '#f43f5e', light: '#fecdd3', dark: '#be123c', stem: '#22c55e' },
+            { level: 2, name: '포도',     emoji: '🍇', radiusRatio: 0.074, score: 8,   body: '#8b5cf6', light: '#ddd6fe', dark: '#5b21b6', stem: '#15803d' },
+            { level: 3, name: '귤',       emoji: '🍊', radiusRatio: 0.088, score: 16,  body: '#f97316', light: '#fed7aa', dark: '#c2410c', stem: '#16a34a' },
+            { level: 4, name: '사과',     emoji: '🍎', radiusRatio: 0.106, score: 32,  body: '#ef4444', light: '#fecaca', dark: '#b91c1c', stem: '#15803d' },
+            { level: 5, name: '배',       emoji: '🍐', radiusRatio: 0.124, score: 64,  body: '#bef264', light: '#ecfccb', dark: '#65a30d', stem: '#78350f' },
+            { level: 6, name: '복숭아',   emoji: '🍑', radiusRatio: 0.144, score: 128, body: '#fb7185', light: '#ffe4e6', dark: '#e11d48', stem: '#16a34a' },
+            { level: 7, name: '파인애플', emoji: '🍍', radiusRatio: 0.168, score: 256, body: '#eab308', light: '#fef08a', dark: '#a16207', stem: '#15803d' },
+            { level: 8, name: '멜론',     emoji: '🍈', radiusRatio: 0.194, score: 512, body: '#4ade80', light: '#dcfce7', dark: '#15803d', stem: '#166534' },
+            { level: 9, name: '수박',     emoji: '🍉', radiusRatio: 0.225, score: 1024,body: '#16a34a', light: '#86efac', dark: '#14532d', stem: '#ef4444' }
+        ];
+
+        // 드롭할 때 등장하는 초기 과일 단계 (0: 체리 ~ 4: 사과)
+        const MAX_DROP_LEVEL = 4;
+
+        // ==========================================
+        // 2. Web Audio API 효과음 합성기
+        // ==========================================
+        class SuikaSound {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                return this.enabled;
+            }
+
+            // 과일 떨어뜨릴 때 가벼운 "뿅!" 소리
+            playDrop() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(380, now);
+                    osc.frequency.exponentialRampToValueAtTime(190, now + 0.08);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } catch (e) {}
+            }
+
+            // 과일 합쳐질 때 경쾌한 "퐁~!" + 단계별 상승 차임
+            playMerge(level) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+
+                    // 1. 말랑한 버블 팝 음
+                    const pop = this.ctx.createOscillator();
+                    const popGain = this.ctx.createGain();
+                    const baseFreq = 320 + level * 55;
+                    pop.type = 'sine';
+                    pop.frequency.setValueAtTime(baseFreq, now);
+                    pop.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.11);
+
+                    popGain.gain.setValueAtTime(0.35, now);
+                    popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    pop.connect(popGain);
+                    popGain.connect(this.ctx.destination);
+                    pop.start(now);
+                    pop.stop(now + 0.13);
+
+                    // 2. 큰 과일(복숭아 이상) 탄생 시 축하 화음 추가
+                    if (level >= 6) {
+                        const notes = level === 9
+                            ? [523.25, 659.25, 783.99, 1046.5] // 수박 완성 팡파레!
+                            : [523.25, 659.25, 783.99];
+                        notes.forEach((freq, idx) => {
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+                            gain.gain.setValueAtTime(0.22, now + idx * 0.05);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.28);
+                            osc.connect(gain);
+                            gain.connect(this.ctx.destination);
+                            osc.start(now + idx * 0.05);
+                            osc.stop(now + idx * 0.05 + 0.29);
+                        });
+                    }
+                } catch (e) {}
+            }
+
+            // 게임 오버 효과음
+            playGameOver() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    [330, 294, 262, 220].forEach((freq, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+                        gain.gain.setValueAtTime(0.22, now + i * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.22);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + i * 0.12);
+                        osc.stop(now + i * 0.12 + 0.23);
+                    });
+                } catch (e) {}
+            }
+        }
+
+        // ==========================================
+        // 3. DOM 요소 및 전역 게임 상태
+        // ==========================================
+        const container = document.getElementById('canvasContainer');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const nextCanvas = document.getElementById('nextPreviewCanvas');
+        const nextCtx = nextCanvas.getContext('2d');
+        const nextFruitName = document.getElementById('nextFruitName');
+
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const evolutionBar = document.getElementById('evolutionBar');
+
+        const gameOverModal = document.getElementById('gameOverModal');
+        const finalScoreText = document.getElementById('finalScoreText');
+        const finalHighScoreText = document.getElementById('finalHighScoreText');
+        const newRecordBadge = document.getElementById('newRecordBadge');
+
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+        const restartTopBtn = document.getElementById('restartTopBtn');
+        const modalRestartBtn = document.getElementById('modalRestartBtn');
+
+        const sound = new SuikaSound();
+        const STORAGE_KEY = 'suika_watermelon_highscore_v1';
+        let highScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+        highScoreDisplay.textContent = highScore;
+
+        // 진화 순서도 바 초기화
+        function initEvolutionBar() {
+            evolutionBar.innerHTML = FRUITS.map((f, idx) => `
+                <span class="inline-flex items-center" title="${f.name} (+${f.score}점)">
+                    <span class="drop-shadow-sm">${f.emoji}</span>
+                    ${idx < FRUITS.length - 1 ? '<span class="text-[9px] text-amber-400 mx-0.5">›</span>' : ''}
+                </span>
+            `).join('');
+        }
+        initEvolutionBar();
+
+        // 게임 상태 및 유리병(컨테이너) 치수
+        let canvasW = 0;
+        let canvasH = 0;
+        const jar = {
+            x: 0,
+            y: 0,
+            width: 320,
+            height: 440,
+            wallThickness: 10,
+            deadlineY: 0,
+            dropY: 0
+        };
+
+        let fruits = [];          // 유리병 내부의 물리 과일 객체들
+        let particles = [];       // 과즙 파티클
+        let floatingTexts = [];   // 점수 팝업 텍스트
+        let shockwaves = [];      // 합체 파동 링
+
+        let score = 0;
+        let currentLevel = 0;     // 현재 손에 들고 있는 과일 단계
+        let nextLevel = 0;        // 다음에 나올 과일 단계
+        let aimX = 0;             // 드롭 조준 X 좌표
+        let isAiming = false;     // 드래그/조준 중 여부
+        let canDrop = true;       // 드롭 쿨타임 상태
+        let dropCooldownTimer = 0;
+
+        let overflowTimer = 0;    // 데드라인 초과 누적 시간 (초)
+        const OVERFLOW_LIMIT = 2.5; // 2.5초 이상 넘치면 게임 오버
+
+        let isGameOver = false;
+        let animationFrameId = null;
+        let lastTime = 0;
+        let nextFruitId = 1;
+
+        // ==========================================
+        // 4. 반응형 유리병 치수 계산 및 리사이즈
+        // ==========================================
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvasW = rect.width;
+            canvasH = rect.height;
+
+            canvas.width = canvasW * dpr;
+            canvas.height = canvasH * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // 상단 드롭 대기 공간(약 74px)과 하단 여백(14px)을 제외한 유리병 크기 설정
+            const topSpace = 72;
+            const bottomPad = 14;
+            const availH = Math.max(280, canvasH - topSpace - bottomPad);
+            const availW = Math.max(240, canvasW - 24);
+
+            // 수박게임 황금 비율 (가로:세로 약 1 : 1.32) 유지
+            jar.height = availH;
+            jar.width = Math.min(availW, jar.height * 0.78);
+            jar.x = (canvasW - jar.width) / 2;
+            jar.y = topSpace;
+            jar.dropY = topSpace - 34;
+            jar.deadlineY = jar.y + jar.height * 0.14; // 유리병 상단 14% 지점 데드라인
+
+            // 기존 과일들의 반지름도 새로운 유리병 너비에 맞게 비례 보정
+            fruits.forEach(f => {
+                f.radius = getFruitRadius(f.level);
+            });
+
+            aimX = clampAimX(aimX || canvasW / 2, currentLevel);
+            render();
+        }
+
+        function getFruitRadius(level) {
+            return Math.round(jar.width * FRUITS[level].radiusRatio);
+        }
+
+        function clampAimX(rawX, level) {
+            const r = getFruitRadius(level);
+            const minX = jar.x + r + 4;
+            const maxX = jar.x + jar.width - r - 4;
+            return Math.max(minX, Math.min(maxX, rawX));
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            startNewGame();
+        });
+
+        // ==========================================
+        // 5. 귀여운 표정이 있는 과일 그래픽 렌더러
+        // ==========================================
+        function drawCuteFruit(context, x, y, radius, level, rotation = 0, scale = 1) {
+            const data = FRUITS[level];
+            context.save();
+            context.translate(x, y);
+            context.scale(scale, scale);
+            context.rotate(rotation);
+
+            // 1. 과일 몸통 입체 그라데이션
+            const grad = context.createRadialGradient(
+                -radius * 0.3,
+                -radius * 0.32,
+                radius * 0.1,
+                0,
+                0,
+                radius
+            );
+            grad.addColorStop(0, data.light);
+            grad.addColorStop(0.42, data.body);
+            grad.addColorStop(1, data.dark);
+
+            context.beginPath();
+            context.arc(0, 0, radius, 0, Math.PI * 2);
+            context.fillStyle = grad;
+            context.fill();
+
+            // 수박(9단계) 줄무늬 디테일
+            if (level === 9) {
+                context.save();
+                context.beginPath();
+                context.arc(0, 0, radius, 0, Math.PI * 2);
+                context.clip();
+                context.strokeStyle = '#052e16';
+                context.lineWidth = Math.max(2, radius * 0.08);
+                for (let angle = -0.8; angle <= 0.8; angle += 0.4) {
+                    context.beginPath();
+                    context.moveTo(Math.sin(angle) * radius * 0.9, -radius);
+                    context.quadraticCurveTo(Math.sin(angle) * radius * 1.25, 0, Math.sin(angle) * radius * 0.9, radius);
+                    context.stroke();
+                }
+                context.restore();
+            }
+
+            // 파인애플(7단계) 격자 무늬 디테일
+            if (level === 7) {
+                context.save();
+                context.beginPath();
+                context.arc(0, 0, radius, 0, Math.PI * 2);
+                context.clip();
+                context.strokeStyle = 'rgba(161, 98, 7, 0.35)';
+                context.lineWidth = 1.5;
+                const step = radius * 0.45;
+                for (let offset = -radius * 2; offset <= radius * 2; offset += step) {
+                    context.beginPath();
+                    context.moveTo(offset - radius, -radius);
+                    context.lineTo(offset + radius, radius);
+                    context.stroke();
+                    context.beginPath();
+                    context.moveTo(offset + radius, -radius);
+                    context.lineTo(offset - radius, radius);
+                    context.stroke();
+                }
+                context.restore();
+            }
+
+            // 부드러운 외곽선
+            context.strokeStyle = data.dark;
+            context.lineWidth = Math.max(1.5, radius * 0.045);
+            context.stroke();
+
+            // 2. 상단 꼭지 & 나뭇잎 장식
+            if (radius >= 13) {
+                context.save();
+                context.translate(0, -radius * 0.92);
+                // 초록 이파리
+                context.fillStyle = data.stem;
+                context.beginPath();
+                context.ellipse(radius * 0.16, -radius * 0.06, radius * 0.22, radius * 0.11, -0.35, 0, Math.PI * 2);
+                context.fill();
+                // 꼭지
+                context.strokeStyle = '#78350f';
+                context.lineWidth = Math.max(2, radius * 0.07);
+                context.lineCap = 'round';
+                context.beginPath();
+                context.moveTo(0, radius * 0.1);
+                context.quadraticCurveTo(-radius * 0.05, -radius * 0.12, radius * 0.06, -radius * 0.2);
+                context.stroke();
+                context.restore();
+            }
+
+            // 3. 맑은 광택 하이라이트 (좌측 상단)
+            context.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            context.beginPath();
+            context.ellipse(-radius * 0.36, -radius * 0.36, radius * 0.22, radius * 0.12, -0.6, 0, Math.PI * 2);
+            context.fill();
+
+            // 4. 귀여운 표정 그리기 (눈, 볼터치, 입)
+            const eyeOffsetX = radius * 0.28;
+            const eyeOffsetY = radius * 0.04;
+            const eyeR = Math.max(1.6, radius * 0.085);
+
+            // 눈동자
+            context.fillStyle = '#1e293b';
+            context.beginPath();
+            context.arc(-eyeOffsetX, eyeOffsetY, eyeR, 0, Math.PI * 2);
+            context.arc(eyeOffsetX, eyeOffsetY, eyeR, 0, Math.PI * 2);
+            context.fill();
+
+            // 눈 속 반짝이
+            if (eyeR >= 2.2) {
+                context.fillStyle = '#ffffff';
+                context.beginPath();
+                context.arc(-eyeOffsetX - eyeR * 0.3, eyeOffsetY - eyeR * 0.3, eyeR * 0.36, 0, Math.PI * 2);
+                context.arc(eyeOffsetX - eyeR * 0.3, eyeOffsetY - eyeR * 0.3, eyeR * 0.36, 0, Math.PI * 2);
+                context.fill();
+            }
+
+            // 분홍 볼터치
+            context.fillStyle = 'rgba(255, 105, 135, 0.48)';
+            context.beginPath();
+            context.ellipse(-eyeOffsetX * 1.25, eyeOffsetY + radius * 0.16, radius * 0.13, radius * 0.075, 0, 0, Math.PI * 2);
+            context.ellipse(eyeOffsetX * 1.25, eyeOffsetY + radius * 0.16, radius * 0.13, radius * 0.075, 0, 0, Math.PI * 2);
+            context.fill();
+
+            // 방긋 웃는 입
+            context.strokeStyle = '#1e293b';
+            context.lineWidth = Math.max(1.4, radius * 0.055);
+            context.lineCap = 'round';
+            context.beginPath();
+            context.arc(0, eyeOffsetY + radius * 0.11, radius * 0.14, 0.15 * Math.PI, 0.85 * Math.PI);
+            context.stroke();
+
+            context.restore();
+        }
+
+        // NEXT(다음 과일) 미리보기 캔버스 갱신
+        function updateNextPreview() {
+            const dpr = window.devicePixelRatio || 1;
+            const size = 38;
+            nextCanvas.width = size * dpr;
+            nextCanvas.height = size * dpr;
+            nextCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            nextCtx.clearRect(0, 0, size, size);
+
+            drawCuteFruit(nextCtx, size / 2, size / 2 + 2, 13, nextLevel, 0, 1);
+            nextFruitName.textContent = FRUITS[nextLevel].name;
+        }
+
+        // ==========================================
+        // 6. 게임 초기화 및 드롭 조작
+        // ==========================================
+        function pickRandomDropLevel() {
+            // 체리(0)~귤(3) 위주로 나오고 가끔 사과(4) 등장
+            const weights = [32, 28, 20, 13, 7];
+            const total = weights.reduce((a, b) => a + b, 0);
+            let r = Math.random() * total;
+            for (let i = 0; i < weights.length; i++) {
+                if (r < weights[i]) return i;
+                r -= weights[i];
+            }
+            return 0;
+        }
+
+        function startNewGame() {
+            resizeCanvas();
+            fruits = [];
+            particles = [];
+            floatingTexts = [];
+            shockwaves = [];
+
+            score = 0;
+            scoreDisplay.textContent = '0';
+            overflowTimer = 0;
+            isGameOver = false;
+            canDrop = true;
+            dropCooldownTimer = 0;
+
+            currentLevel = pickRandomDropLevel();
+            nextLevel = pickRandomDropLevel();
+            aimX = canvasW / 2;
+            updateNextPreview();
+
+            gameOverModal.classList.add('hidden');
+            lastTime = performance.now();
+
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function dropCurrentFruit() {
+            if (isGameOver || !canDrop) return;
+
+            sound.init();
+            sound.playDrop();
+
+            const radius = getFruitRadius(currentLevel);
+            const dropX = clampAimX(aimX, currentLevel);
+
+            fruits.push({
+                id: nextFruitId++,
+                level: currentLevel,
+                x: dropX,
+                y: jar.dropY,
+                vx: (Math.random() - 0.5) * 8, // 미세한 초기 흔들림으로 자연스러운 쌓임 유도
+                vy: 60,
+                radius: radius,
+                mass: radius * radius,
+                rotation: (Math.random() - 0.5) * 0.2,
+                vRot: 0,
+                scale: 1,
+                age: 0,           // 스폰 후 경과 시간 (데드라인 판정 유예용)
+                merged: false
+            });
+
+            // 다음 과일로 교체 및 짧은 드롭 쿨타임(0.42초) 부여
+            currentLevel = nextLevel;
+            nextLevel = pickRandomDropLevel();
+            aimX = clampAimX(aimX, currentLevel);
+            updateNextPreview();
+
+            canDrop = false;
+            dropCooldownTimer = 0.42;
+        }
+
+        // 마우스 및 터치 이벤트 바인딩
+        function getPointerX(clientX) {
+            const rect = canvas.getBoundingClientRect();
+            return clientX - rect.left;
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isGameOver) return;
+            aimX = clampAimX(getPointerX(e.clientX), currentLevel);
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (isGameOver || e.button !== 0) return;
+            isAiming = true;
+            aimX = clampAimX(getPointerX(e.clientX), currentLevel);
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (isAiming && !isGameOver) {
+                isAiming = false;
+                dropCurrentFruit();
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (isGameOver) return;
+            if (e.touches.length > 0) {
+                isAiming = true;
+                aimX = clampAimX(getPointerX(e.touches[0].clientX), currentLevel);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (isGameOver || !isAiming) return;
+            if (e.touches.length > 0) {
+                aimX = clampAimX(getPointerX(e.touches[0].clientX), currentLevel);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+            if (isAiming && !isGameOver) {
+                isAiming = false;
+                dropCurrentFruit();
+            }
+        });
+
+        // 버튼 이벤트
+        soundToggleBtn.addEventListener('click', () => {
+            const on = sound.toggle();
+            soundOnIcon.classList.toggle('hidden', !on);
+            soundOffIcon.classList.toggle('hidden', on);
+        });
+
+        restartTopBtn.addEventListener('click', startNewGame);
+        modalRestartBtn.addEventListener('click', startNewGame);
+
+        // ==========================================
+        // 7. 다중 서브스텝 2D 물리 엔진 및 합체 로직
+        // ==========================================
+        function spawnMergeEffects(x, y, level) {
+            const data = FRUITS[level];
+
+            // 1. 충격파 파동 링
+            shockwaves.push({
+                x,
+                y,
+                radius: data.radius * 0.5,
+                maxRadius: data.radius * 2.1,
+                alpha: 0.9,
+                color: data.body
+            });
+
+            // 2. 과즙 방울 파티클
+            const count = 12 + level * 2;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+                const speed = 90 + Math.random() * (140 + level * 14);
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 70,
+                    size: 3 + Math.random() * 4,
+                    alpha: 1,
+                    color: i % 2 === 0 ? data.body : data.light
+                });
+            }
+
+            // 3. 떠오르는 점수 텍스트
+            const label = level === 9 ? `🍉 수박 완성! +${data.score}` : `+${data.score}`;
+            floatingTexts.push({
+                x,
+                y: y - 10,
+                vy: -65,
+                text: label,
+                color: level === 9 ? '#e11d48' : '#d97706',
+                scale: level === 9 ? 1.35 : 1.0,
+                alpha: 1
+            });
+        }
+
+        function updatePhysics(dt) {
+            // 드롭 쿨타임 갱신
+            if (!canDrop) {
+                dropCooldownTimer -= dt;
+                if (dropCooldownTimer <= 0) {
+                    canDrop = true;
+                }
+            }
+
+            // 과일 스폰 팝 애니메이션 및 나이 갱신
+            for (const f of fruits) {
+                f.age += dt;
+                if (f.scale < 1) {
+                    f.scale = Math.min(1, f.scale + dt * 6.5);
+                }
+            }
+
+            // 물리 안정성을 위해 1프레임을 8개의 서브스텝으로 분할 계산
+            const SUBSTEPS = 8;
+            const subDt = dt / SUBSTEPS;
+            const gravity = 1150;
+            const restitution = 0.22; // 과일의 묵직하고 말랑한 탄성 계수
+            const airDamping = Math.pow(0.995, subDt * 60);
+
+            const leftWall = jar.x;
+            const rightWall = jar.x + jar.width;
+            const floorY = jar.y + jar.height;
+
+            const mergeQueue = [];
+
+            for (let step = 0; step < SUBSTEPS; step++) {
+                // 1. 중력 및 위치 적분
+                for (let i = 0; i < fruits.length; i++) {
+                    const f = fruits[i];
+                    if (f.merged) continue;
+
+                    f.vy += gravity * subDt;
+                    f.vx *= airDamping;
+                    f.vy *= airDamping;
+
+                    f.x += f.vx * subDt;
+                    f.y += f.vy * subDt;
+                    f.rotation += f.vRot * subDt;
+                    f.vRot *= 0.992;
+
+                    // 좌우 유리벽 충돌
+                    if (f.x - f.radius < leftWall) {
+                        f.x = leftWall + f.radius;
+                        f.vx = Math.abs(f.vx) * restitution;
+                        f.vRot = f.vy / f.radius;
+                    } else if (f.x + f.radius > rightWall) {
+                        f.x = rightWall - f.radius;
+                        f.vx = -Math.abs(f.vx) * restitution;
+                        f.vRot = -f.vy / f.radius;
+                    }
+
+                    // 바닥 충돌 및 구르기 마찰
+                    if (f.y + f.radius > floorY) {
+                        f.y = floorY - f.radius;
+                        if (f.vy > 0) {
+                            f.vy = -f.vy * restitution;
+                        }
+                        // 바닥 마찰력에 의한 자연스러운 구르기
+                        f.vx *= 0.96;
+                        f.vRot = f.vx / f.radius;
+                    }
+                }
+
+                // 2. 과일 간 원형 충돌 해결 및 동일 과일 합체 감지
+                for (let i = 0; i < fruits.length; i++) {
+                    const a = fruits[i];
+                    if (a.merged) continue;
+
+                    for (let j = i + 1; j < fruits.length; j++) {
+                        const b = fruits[j];
+                        if (b.merged) continue;
+
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const distSq = dx * dx + dy * dy;
+                        const minDist = a.radius + b.radius;
+
+                        if (distSq < minDist * minDist) {
+                            const dist = Math.sqrt(distSq) || 0.001;
+
+                            // 같은 단계의 과일이고 최고 단계(수박: 9) 미만이면 합체 큐에 등록!
+                            if (a.level === b.level && a.level < FRUITS.length - 1) {
+                                a.merged = true;
+                                b.merged = true;
+                                mergeQueue.push({ a, b });
+                                break;
+                            }
+
+                            // 일반 강체 탄성 충돌 해결 (질량 비례 위치 보정)
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            const overlap = minDist - dist;
+
+                            const totalMass = a.mass + b.mass;
+                            const ratioA = b.mass / totalMass;
+                            const ratioB = a.mass / totalMass;
+
+                            // 위치 분리 (85% 보정으로 떨림 방지)
+                            const correction = overlap * 0.85;
+                            a.x -= nx * correction * ratioA;
+                            a.y -= ny * correction * ratioA;
+                            b.x += nx * correction * ratioB;
+                            b.y += ny * correction * ratioB;
+
+                            // 상대 속도 계산
+                            const rvx = b.vx - a.vx;
+                            const rvy = b.vy - a.vy;
+                            const velAlongNormal = rvx * nx + rvy * ny;
+
+                            if (velAlongNormal < 0) {
+                                const impulse = -(1 + restitution) * velAlongNormal / (1 / a.mass + 1 / b.mass);
+                                const impulseX = impulse * nx;
+                                const impulseY = impulse * ny;
+
+                                a.vx -= impulseX / a.mass;
+                                a.vy -= impulseY / a.mass;
+                                b.vx += impulseX / b.mass;
+                                b.vy += impulseY / b.mass;
+
+                                // 접선 방향 마찰로 자연스러운 회전 토크 부여
+                                const tx = -ny;
+                                const ty = nx;
+                                const tangentVel = rvx * tx + rvy * ty;
+                                const frictionImpulse = tangentVel * 0.08;
+                                a.vRot += frictionImpulse / a.radius;
+                                b.vRot -= frictionImpulse / b.radius;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. 합체 큐 처리 (새로운 상위 단계 과일 생성)
+            if (mergeQueue.length > 0) {
+                // 합체된 기존 과일 제거
+                fruits = fruits.filter(f => !f.merged);
+
+                for (const pair of mergeQueue) {
+                    const nextLvl = pair.a.level + 1;
+                    const midX = (pair.a.x + pair.b.x) / 2;
+                    const midY = (pair.a.y + pair.b.y) / 2;
+                    const newRadius = getFruitRadius(nextLvl);
+
+                    // 유리병 벽면을 벗어나지 않도록 위치 클램핑
+                    const safeX = Math.max(leftWall + newRadius, Math.min(rightWall - newRadius, midX));
+                    const safeY = Math.min(floorY - newRadius, midY);
+
+                    fruits.push({
+                        id: nextFruitId++,
+                        level: nextLvl,
+                        x: safeX,
+                        y: safeY,
+                        vx: (pair.a.vx + pair.b.vx) * 0.3,
+                        vy: -95, // 합체 시 살짝 위로 통! 튀어오르는 생동감
+                        radius: newRadius,
+                        mass: newRadius * newRadius,
+                        rotation: 0,
+                        vRot: 0,
+                        scale: 0.45, // 팡! 커지는 팝 애니메이션 시작 크기
+                        age: 0.5,
+                        merged: false
+                    });
+
+                    // 점수 및 최고 기록 갱신
+                    const gained = FRUITS[nextLvl].score;
+                    score += gained;
+                    scoreDisplay.textContent = score;
+                    if (score > highScore) {
+                        highScore = score;
+                        highScoreDisplay.textContent = highScore;
+                        localStorage.setItem(STORAGE_KEY, highScore.toString());
+                    }
+
+                    sound.playMerge(nextLvl);
+                    spawnMergeEffects(safeX, safeY, nextLvl);
+                }
+            }
+
+            // 4. 데드라인 초과(게임 오버) 판정
+            // 떨어뜨린 지 0.85초가 지나 안정화된 과일의 윗부분이 빨간 데드라인을 넘었는지 검사
+            let isOverflowing = false;
+            for (const f of fruits) {
+                if (f.age > 0.85 && (f.y - f.radius) < jar.deadlineY) {
+                    isOverflowing = true;
+                    break;
+                }
+            }
+
+            if (isOverflowing) {
+                overflowTimer += dt;
+                if (overflowTimer >= OVERFLOW_LIMIT) {
+                    triggerGameOver();
+                    return;
+                }
+            } else {
+                overflowTimer = Math.max(0, overflowTimer - dt * 2);
+            }
+
+            // 5. 파티클, 충격파, 텍스트 팝업 업데이트
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 420 * dt;
+                p.alpha -= dt * 2.1;
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, dt * 12);
+                sw.alpha -= dt * 2.6;
+                if (sw.alpha <= 0) shockwaves.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.alpha -= dt * 1.25;
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        function triggerGameOver() {
+            isGameOver = true;
+            sound.playGameOver();
+
+            finalScoreText.textContent = score;
+            finalHighScoreText.textContent = highScore;
+            newRecordBadge.classList.toggle('hidden', score === 0 || score < highScore);
+            gameOverModal.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 8. 캔버스 렌더링 (유리병 + 조준선 + 과일)
+        // ==========================================
+        function render() {
+            ctx.clearRect(0, 0, canvasW, canvasH);
+
+            // 1. 유리병(컨테이너) 내부 반투명 배경
+            ctx.save();
+            const glassGrad = ctx.createLinearGradient(jar.x, jar.y, jar.x + jar.width, jar.y + jar.height);
+            glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+            glassGrad.addColorStop(0.5, 'rgba(255, 251, 235, 0.55)');
+            glassGrad.addColorStop(1, 'rgba(254, 243, 199, 0.75)');
+
+            ctx.fillStyle = glassGrad;
+            ctx.beginPath();
+            ctx.roundRect(jar.x, jar.y, jar.width, jar.height, [6, 6, 22, 22]);
+            ctx.fill();
+
+            // 유리병 좌측 수직 광택 반사선
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.beginPath();
+            ctx.roundRect(jar.x + 8, jar.y + 12, 8, jar.height - 32, 4);
+            ctx.fill();
+            ctx.restore();
+
+            // 2. 빨간 점선 데드라인 및 위험 카운트다운 게이지
+            ctx.save();
+            const isDanger = overflowTimer > 0;
+            ctx.beginPath();
+            ctx.setLineDash([7, 6]);
+            ctx.moveTo(jar.x + 4, jar.deadlineY);
+            ctx.lineTo(jar.x + jar.width - 4, jar.deadlineY);
+            ctx.strokeStyle = isDanger ? '#e11d48' : 'rgba(244, 63, 94, 0.45)';
+            ctx.lineWidth = isDanger ? 2.8 : 1.8;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 위험 시 데드라인 중앙에 카운트다운 원형 게이지 표시
+            if (isDanger) {
+                const remainSec = Math.max(0, OVERFLOW_LIMIT - overflowTimer).toFixed(1);
+                const progress = Math.min(1, overflowTimer / OVERFLOW_LIMIT);
+                const badgeX = jar.x + jar.width / 2;
+                const badgeY = jar.deadlineY;
+
+                // 경고 필 배경
+                ctx.fillStyle = '#ffe4e6';
+                ctx.strokeStyle = '#e11d48';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(badgeX - 46, badgeY - 13, 92, 26, 13);
+                ctx.fill();
+                ctx.stroke();
+
+                // 진행률 게이지 바
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+                ctx.beginPath();
+                ctx.roundRect(badgeX - 44, badgeY - 11, 88 * progress, 22, 11);
+                ctx.fill();
+
+                ctx.fillStyle = '#be123c';
+                ctx.font = '900 12px "Noto Sans KR", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`⚠️ 위험 ${remainSec}s`, badgeX, badgeY + 1);
+            }
+            ctx.restore();
+
+            // 3. 드롭 대기 중인 과일 & 수직 점선 가이드라인
+            if (!isGameOver && canDrop) {
+                const previewX = clampAimX(aimX, currentLevel);
+                const previewR = getFruitRadius(currentLevel);
+
+                // 수직 조준 점선
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([4, 5]);
+                ctx.moveTo(previewX, jar.dropY + previewR + 2);
+                ctx.lineTo(previewX, jar.y + jar.height - 4);
+                ctx.strokeStyle = 'rgba(217, 119, 6, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+
+                // 손에 들고 있는 과일 렌더링
+                drawCuteFruit(ctx, previewX, jar.dropY, previewR, currentLevel, 0, 1);
+            }
+
+            // 4. 유리병 속 쌓인 과일들 렌더링
+            for (const f of fruits) {
+                drawCuteFruit(ctx, f.x, f.y, f.radius, f.level, f.rotation, f.scale);
+            }
+
+            // 5. 유리병 외곽 테두리 (앞면 프레임 - 좌/하/우 U자형 유리 테두리)
+            ctx.save();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(jar.x, jar.y);
+            ctx.lineTo(jar.x, jar.y + jar.height - 20);
+            ctx.quadraticCurveTo(jar.x, jar.y + jar.height, jar.x + 20, jar.y + jar.height);
+            ctx.lineTo(jar.x + jar.width - 20, jar.y + jar.height);
+            ctx.quadraticCurveTo(jar.x + jar.width, jar.y + jar.height, jar.x + jar.width, jar.y + jar.height - 20);
+            ctx.lineTo(jar.x + jar.width, jar.y);
+            ctx.stroke();
+
+            // 안쪽 하얀 하이라이트 테두리
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+
+            // 6. 합체 충격파 링 렌더링
+            for (const sw of shockwaves) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = sw.color;
+                ctx.globalAlpha = Math.max(0, sw.alpha);
+                ctx.lineWidth = 3.5;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 7. 과즙 파티클 렌더링
+            for (const p of particles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 8. 떠오르는 점수 텍스트 팝업
+            for (const ft of floatingTexts) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.font = `900 ${Math.round(19 * ft.scale)}px 'Jua', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#ffffff';
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+        }
+
+        // ==========================================
+        // 9. 메인 게임 루프
+        // ==========================================
+        function gameLoop(timestamp) {
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+
+            if (!isGameOver) {
+                updatePhysics(dt);
+            }
+            render();
+
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+    </script>
+
+    <!-- ===== 아케이드 홈 버튼 (메인 메뉴로) ===== -->
+    <a id="arcadeHomeBtn" href="../index.html" aria-label="메인 메뉴로 돌아가기" title="메인 메뉴로 돌아가기"
+       style="position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:inline-flex;align-items:center;gap:4px;padding:6px 10px 6px 8px;border-radius:999px;background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.28);color:#fff;font:700 12px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:0.2px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,0.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;touch-action:manipulation;opacity:0.6;transition:opacity 0.15s ease,transform 0.15s ease;">🏠 홈</a>
+    <script>
+    (function () {
+        var btn = document.getElementById('arcadeHomeBtn');
+        if (!btn) return;
+        ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'mousedown', 'click'].forEach(function (type) {
+            btn.addEventListener(type, function (e) { e.stopPropagation(); }, { passive: true });
+        });
+        btn.addEventListener('pointerenter', function () { btn.style.opacity = '1'; });
+        btn.addEventListener('pointerleave', function () { btn.style.opacity = '0.6'; });
+        btn.addEventListener('pointerdown', function () { btn.style.transform = 'scale(0.94)'; });
+        btn.addEventListener('pointerup', function () { btn.style.transform = 'scale(1)'; });
+    })();
+    </script>
+</body>
+</html>

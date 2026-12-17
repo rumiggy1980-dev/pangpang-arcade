@@ -1,0 +1,69 @@
+{
+  "id": "./",
+  "name": "팡팡 미니게임 모음집",
+  "short_name": "팡팡 아케이드",
+  "description": "탁구공 팡팡, 과일 짝꿍 바운스, 수박 만들기, 인류 진화까지! 설치 없이 바로 즐기는 4가지 미니게임 모음집.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#ff6b35",
+  "categories": ["games", "entertainment"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "탁구공 팡팡!",
+      "short_name": "탁구공",
+      "url": "./games/pingpong.html",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "과일 짝꿍 바운스!",
+      "short_name": "과일짝꿍",
+      "url": "./games/fruit-pair.html",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "수박 만들기!",
+      "short_name": "수박",
+      "url": "./games/watermelon.html",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "인류 진화: 신의 영역",
+      "short_name": "인류진화",
+      "url": "./games/evolution.html",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

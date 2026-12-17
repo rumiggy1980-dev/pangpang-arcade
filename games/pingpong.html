@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>탁구공 팡팡! 아케이드</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 커스텀 폰트 및 기본 스타일 */
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            touch-action: none; /* 모바일 브라우저 기본 스크롤/줌 방지 */
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #0f3460 0%, #071930 100%);
+        }
+
+        .font-game {
+            font-family: 'Jua', sans-serif;
+        }
+
+        /* 탁구대 코트 질감 및 그리드 효과 */
+        .court-bg {
+            background-color: #0b4f3a;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 40px 40px;
+            box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.65);
+        }
+
+        /* 입체적인 아케이드 버튼 스타일 */
+        .btn-arcade {
+            background: linear-gradient(180deg, #ff7b00 0%, #e65100 100%);
+            box-shadow: 0 6px 0 #993300, 0 12px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.1s ease;
+        }
+
+        .btn-arcade:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #993300, 0 15px 25px rgba(0, 0, 0, 0.5);
+            filter: brightness(1.08);
+        }
+
+        .btn-arcade:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #993300, 0 5px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 콤보 텍스트 팝업 애니메이션 */
+        @keyframes popScale {
+            0% { transform: scale(0.7); opacity: 0.5; }
+            50% { transform: scale(1.25); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popScale 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col items-center justify-center p-2 sm:p-4">
+
+    <!-- 상단 헤더 및 스코어보드 -->
+    <div class="w-full max-w-2xl flex items-center justify-between bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-2xl px-4 py-2.5 mb-2 sm:mb-3 shadow-xl z-10">
+        <!-- 현재 점수 -->
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center text-xl">
+                🏓
+            </div>
+            <div>
+                <div class="text-xs text-slate-400 font-bold tracking-wider">현재 점수</div>
+                <div id="scoreDisplay" class="font-game text-2xl sm:text-3xl text-white leading-none">0</div>
+            </div>
+        </div>
+
+        <!-- 콤보 배지 -->
+        <div id="comboBadge" class="hidden flex-col items-center justify-center px-3 py-1 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-400/50">
+            <span class="text-[10px] font-bold text-amber-300 uppercase tracking-widest">COMBO</span>
+            <span id="comboText" class="font-game text-lg sm:text-xl text-amber-400 leading-none">x2</span>
+        </div>
+
+        <!-- 최고 기록 & 사운드 토글 -->
+        <div class="flex items-center gap-3 sm:gap-4">
+            <div class="text-right">
+                <div class="text-xs text-emerald-400 font-bold tracking-wider">최고 기록</div>
+                <div id="highScoreDisplay" class="font-game text-xl sm:text-2xl text-emerald-300 leading-none">0</div>
+            </div>
+            <button id="soundToggleBtn" aria-label="효과음 켜기/끄기" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition active:scale-95">
+                <!-- 사운드 아이콘 (SVG) -->
+                <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 메인 게임 캔버스 컨테이너 -->
+    <div id="canvasContainer" class="relative w-full max-w-2xl flex-1 court-bg rounded-3xl border-4 border-white/80 shadow-2xl overflow-hidden cursor-none">
+        <!-- 탁구대 중앙 흰색 라인 장식 -->
+        <div class="absolute inset-x-0 top-1/2 h-0.5 bg-white/25 pointer-events-none"></div>
+        <div class="absolute inset-y-0 left-1/2 w-0.5 bg-white/25 pointer-events-none"></div>
+
+        <!-- 실제 렌더링 캔버스 -->
+        <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+
+        <!-- 시작 & 게임 오버 오버레이 모달 -->
+        <div id="overlayModal" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center cursor-default z-20 transition-opacity duration-200">
+            <!-- 타이틀 배지 -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-bold mb-3">
+                <span>⚡</span>
+                <span id="modalSubtitle">리듬감 있게 공을 튕겨보세요!</span>
+            </div>
+
+            <!-- 메인 타이틀 -->
+            <h1 id="modalTitle" class="font-game text-4xl sm:text-6xl text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)] mb-2">
+                탁구공 팡팡!
+            </h1>
+
+            <!-- 게임 오버 시 결과 요약 카드 -->
+            <div id="resultSummary" class="hidden w-full max-w-xs bg-slate-900/90 border border-slate-700 rounded-2xl p-4 my-4 shadow-inner">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-800/80 rounded-xl p-3">
+                        <div class="text-xs text-slate-400 font-bold">최종 점수</div>
+                        <div id="finalScoreText" class="font-game text-3xl text-orange-400 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-slate-800/80 rounded-xl p-3">
+                        <div class="text-xs text-slate-400 font-bold">최대 콤보</div>
+                        <div id="maxComboText" class="font-game text-3xl text-amber-300 mt-0.5">0</div>
+                    </div>
+                </div>
+                <div id="newRecordBadge" class="hidden mt-3 py-1.5 px-3 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold animate-bounce">
+                    🎉 새로운 최고 기록 달성!
+                </div>
+            </div>
+
+            <!-- 게임 방법 안내 -->
+            <p id="howToPlayText" class="text-slate-200 text-sm sm:text-base max-w-md leading-relaxed mb-6">
+                마우스나 손가락으로 <span class="text-rose-400 font-bold">탁구채</span>를 움직여 공을 계속 튕겨 올리세요.<br>
+                라켓 중앙으로 팡! 치면 <span class="text-amber-300 font-bold">퍼펙트 콤보 보너스</span>가 터집니다!
+            </p>
+
+            <!-- 시작 / 다시하기 버튼 -->
+            <button id="startBtn" class="btn-arcade font-game text-2xl sm:text-3xl text-white px-10 py-4 rounded-2xl tracking-wide cursor-pointer">
+                게임 시작!
+            </button>
+        </div>
+    </div>
+
+    <!-- 하단 조작 팁 바 -->
+    <div class="w-full max-w-2xl flex items-center justify-between text-xs text-slate-300/80 px-2 mt-2">
+        <span>💡 팁: 라켓을 위로 빠르게 휘두르며 치면 더 높이 솟아오릅니다</span>
+        <span class="hidden sm:inline">모바일/PC 완벽 지원</span>
+    </div>
+
+    <script>
+        /**
+         * 탁구공 팡팡! (Ping-Pong Bounce Arcade)
+         * - Web Audio API를 활용한 경쾌한 탁구 타격음 및 콤보 사운드 합성
+         * - 현실감 있는 중력, 공기 저항, 벽면 반사 및 라켓 스윙 속도 반영 물리 엔진
+         * - 퍼펙트 히트(라켓 중앙 타격) 판정 및 콤보 보너스 시스템
+         */
+
+        // ==========================================
+        // 1. 사운드 엔진 (Web Audio API)
+        // ==========================================
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            // 사용자 인터랙션 시 오디오 컨텍스트 초기화
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                return this.enabled;
+            }
+
+            // 경쾌한 탁구공 타격음 ("똑!" / "팡!")
+            playHit(combo = 1, isPerfect = false) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+
+                    // 메인 탁구공 공명음 (높은 피치의 짧은 사인/트라이앵글 파형)
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    // 콤보가 올라갈수록 음정이 미세하게 상승하여 쾌감 극대화
+                    const pitchBoost = Math.min(combo * 18, 280);
+                    const baseFreq = (isPerfect ? 680 : 540) + pitchBoost;
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.045);
+                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.11);
+
+                    gain.gain.setValueAtTime(0.45, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+
+                    // 퍼펙트 히트 시 맑은 화음 차임벨 추가
+                    if (isPerfect) {
+                        const chime = this.ctx.createOscillator();
+                        const chimeGain = this.ctx.createGain();
+                        chime.type = 'sine';
+                        chime.frequency.setValueAtTime(baseFreq * 1.5, now);
+                        chime.frequency.exponentialRampToValueAtTime(baseFreq * 2, now + 0.18);
+
+                        chimeGain.gain.setValueAtTime(0.25, now);
+                        chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+                        chime.connect(chimeGain);
+                        chimeGain.connect(this.ctx.destination);
+                        chime.start(now);
+                        chime.stop(now + 0.2);
+                    }
+                } catch (e) {
+                    console.warn('Audio playback failed:', e);
+                }
+            }
+
+            // 벽면 튕김 소리
+            playWallBounce() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(360, now);
+                    osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } catch (e) {}
+            }
+
+            // 게임 오버 효과음
+            playGameOver() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const notes = [330, 293.66, 261.63, 196];
+                    notes.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+                        gain.gain.setValueAtTime(0.18, now + idx * 0.11);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.18);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + idx * 0.11);
+                        osc.stop(now + idx * 0.11 + 0.19);
+                    });
+                } catch (e) {}
+            }
+        }
+
+        // ==========================================
+        // 2. 게임 상태 및 DOM 요소 참조
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvasContainer');
+
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const comboBadge = document.getElementById('comboBadge');
+        const comboText = document.getElementById('comboText');
+
+        const overlayModal = document.getElementById('overlayModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSubtitle = document.getElementById('modalSubtitle');
+        const resultSummary = document.getElementById('resultSummary');
+        const finalScoreText = document.getElementById('finalScoreText');
+        const maxComboText = document.getElementById('maxComboText');
+        const newRecordBadge = document.getElementById('newRecordBadge');
+        const howToPlayText = document.getElementById('howToPlayText');
+        const startBtn = document.getElementById('startBtn');
+
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+
+        const sound = new SoundEngine();
+
+        // 로컬 스토리지 최고 점수 불러오기
+        const STORAGE_KEY = 'pingpong_pangpang_highscore_v1';
+        let highScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+        highScoreDisplay.textContent = highScore;
+
+        // 게임 물리 및 상태 변수
+        let width = 0;
+        let height = 0;
+        let isPlaying = false;
+        let animationFrameId = null;
+        let lastTime = 0;
+
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let screenShake = 0;
+
+        // 탁구공 객체
+        const ball = {
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            radius: 18,
+            rotation: 0,
+            spin: 0,
+            trail: [] // 잔상 궤적
+        };
+
+        // 탁구채(라켓) 객체
+        const paddle = {
+            x: 0,
+            y: 0,
+            targetX: 0,
+            targetY: 0,
+            prevX: 0,
+            prevY: 0,
+            vx: 0,
+            vy: 0,
+            width: 116,
+            height: 22,
+            tilt: 0 // 좌우 이동에 따른 라켓 기울기
+        };
+
+        // 시각 이펙트 배열 (파티클, 파동, 떠오르는 점수 텍스트)
+        let particles = [];
+        let ripples = [];
+        let floatingTexts = [];
+
+        // ==========================================
+        // 3. 반응형 캔버스 리사이즈 처리
+        // ==========================================
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+
+            width = rect.width;
+            height = rect.height;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // 화면 크기에 맞춰 라켓과 공 크기 비례 조정
+            paddle.width = Math.max(96, Math.min(136, width * 0.22));
+            ball.radius = Math.max(15, Math.min(20, width * 0.032));
+
+            if (!isPlaying) {
+                paddle.x = width / 2;
+                paddle.y = height - 85;
+                paddle.targetX = paddle.x;
+                paddle.targetY = paddle.y;
+                ball.x = width / 2;
+                ball.y = height * 0.35;
+                render();
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', resizeCanvas);
+
+        // ==========================================
+        // 4. 마우스 및 터치 입력 제어
+        // ==========================================
+        function updatePointerPosition(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const relX = clientX - rect.left;
+            const relY = clientY - rect.top;
+
+            // 라켓 이동 반경 제한 (화면 좌우 경계 안쪽 & 하단 플레이 영역)
+            const halfW = paddle.width / 2;
+            paddle.targetX = Math.max(halfW + 8, Math.min(width - halfW - 8, relX));
+
+            // 라켓은 화면 하단 45% 영역 내에서 위아래로도 자유롭게 스윙 가능
+            const minY = height * 0.52;
+            const maxY = height - 36;
+            paddle.targetY = Math.max(minY, Math.min(maxY, relY));
+        }
+
+        // 마우스 이벤트
+        container.addEventListener('mousemove', (e) => {
+            updatePointerPosition(e.clientX, e.clientY);
+        });
+
+        // 터치 이벤트 (모바일 손가락 조작 시 손가락에 라켓이 가리지 않도록 살짝 위로 오프셋)
+        container.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                const touch = e.touches[0];
+                updatePointerPosition(touch.clientX, touch.clientY - 35);
+            }
+        }, { passive: true });
+
+        container.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                const touch = e.touches[0];
+                updatePointerPosition(touch.clientX, touch.clientY - 35);
+            }
+        }, { passive: true });
+
+        // 사운드 버튼 토글
+        soundToggleBtn.addEventListener('click', () => {
+            const isOn = sound.toggle();
+            soundOnIcon.classList.toggle('hidden', !isOn);
+            soundOffIcon.classList.toggle('hidden', isOn);
+        });
+
+        // ==========================================
+        // 5. 시각 이펙트 생성 헬퍼 함수
+        // ==========================================
+        function spawnHitEffects(x, y, isPerfect, pointsAdded) {
+            // 1. 충격파 링(Ripple) 추가
+            ripples.push({
+                x,
+                y,
+                radius: ball.radius,
+                maxRadius: isPerfect ? 85 : 55,
+                alpha: 0.9,
+                color: isPerfect ? '#fbbf24' : '#ffffff'
+            });
+
+            // 2. 불꽃 파티클 생성
+            const count = isPerfect ? 18 : 10;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const speed = (isPerfect ? 180 : 120) + Math.random() * 180;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 60,
+                    size: (isPerfect ? 4.5 : 3) + Math.random() * 2.5,
+                    alpha: 1,
+                    color: isPerfect
+                        ? (Math.random() > 0.4 ? '#fbbf24' : '#ff7b00')
+                        : '#ffffff'
+                });
+            }
+
+            // 3. 떠오르는 점수 텍스트
+            floatingTexts.push({
+                x,
+                y: y - 20,
+                vy: -95,
+                text: isPerfect ? `PERFECT! +${pointsAdded}` : `+${pointsAdded}`,
+                color: isPerfect ? '#fde047' : '#ffffff',
+                scale: isPerfect ? 1.25 : 1.0,
+                alpha: 1
+            });
+        }
+
+        // ==========================================
+        // 6. 게임 시작 및 게임 오버 로직
+        // ==========================================
+        function startGame() {
+            sound.init();
+            resizeCanvas();
+
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            scoreDisplay.textContent = '0';
+            comboBadge.classList.add('hidden');
+            comboBadge.classList.remove('flex');
+
+            particles = [];
+            ripples = [];
+            floatingTexts = [];
+
+            // 공 초기 위치 및 가벼운 첫 바운스 속도 설정
+            ball.x = width / 2;
+            ball.y = height * 0.25;
+            ball.vx = (Math.random() - 0.5) * 140;
+            ball.vy = 60;
+            ball.rotation = 0;
+            ball.spin = ball.vx * 0.01;
+            ball.trail = [];
+
+            // 라켓 초기 위치
+            paddle.x = width / 2;
+            paddle.y = height - 85;
+            paddle.targetX = paddle.x;
+            paddle.targetY = paddle.y;
+            paddle.prevX = paddle.x;
+            paddle.prevY = paddle.y;
+            paddle.vx = 0;
+            paddle.vy = 0;
+
+            overlayModal.classList.add('hidden');
+            isPlaying = true;
+            lastTime = performance.now();
+
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function triggerGameOver() {
+            isPlaying = false;
+            sound.playGameOver();
+
+            // 최고 기록 갱신 확인
+            let isNewRecord = false;
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem(STORAGE_KEY, highScore.toString());
+                highScoreDisplay.textContent = highScore;
+                isNewRecord = true;
+            }
+
+            // 모달 UI 업데이트
+            modalSubtitle.textContent = '앗! 공이 바닥에 떨어졌습니다';
+            modalTitle.textContent = '게임 오버!';
+            finalScoreText.textContent = score;
+            maxComboText.textContent = `${maxCombo}연속`;
+            newRecordBadge.classList.toggle('hidden', !isNewRecord);
+
+            resultSummary.classList.remove('hidden');
+            howToPlayText.classList.add('hidden');
+            startBtn.textContent = '다시 튕기기!';
+            overlayModal.classList.remove('hidden');
+        }
+
+        startBtn.addEventListener('click', startGame);
+
+        // ==========================================
+        // 7. 물리 연산 및 프레임 업데이트 (60fps+ 델타타임)
+        // ==========================================
+        function update(dt) {
+            // 화면 흔들림 감쇠
+            if (screenShake > 0) {
+                screenShake = Math.max(0, screenShake - dt * 35);
+            }
+
+            // 1. 라켓 부드러운 추적 이동 및 속도 계산
+            paddle.prevX = paddle.x;
+            paddle.prevY = paddle.y;
+
+            const lerpFactor = Math.min(1, dt * 28);
+            paddle.x += (paddle.targetX - paddle.x) * lerpFactor;
+            paddle.y += (paddle.targetY - paddle.y) * lerpFactor;
+
+            paddle.vx = (paddle.x - paddle.prevX) / dt;
+            paddle.vy = (paddle.y - paddle.prevY) / dt;
+
+            // 라켓 좌우 속도에 따른 자연스러운 기울기
+            const targetTilt = Math.max(-0.28, Math.min(0.28, paddle.vx * 0.00035));
+            paddle.tilt += (targetTilt - paddle.tilt) * Math.min(1, dt * 15);
+
+            // 2. 탁구공 물리 업데이트
+            // 점수가 높아질수록 중력이 조금씩 강해져 긴장감 상승
+            const difficultyScale = 1 + Math.min(score * 0.006, 0.45);
+            const gravity = 1280 * difficultyScale;
+
+            ball.vy += gravity * dt;
+            // 미세한 공기 저항 및 스핀 커브 효과 (마그누스 효과)
+            ball.vx += ball.spin * 28 * dt;
+            ball.vx *= Math.pow(0.992, dt * 60);
+
+            ball.x += ball.vx * dt;
+            ball.y += ball.vy * dt;
+            ball.rotation += ball.spin * dt;
+
+            // 공 궤적(Trail) 기록
+            ball.trail.push({ x: ball.x, y: ball.y });
+            if (ball.trail.length > 10) {
+                ball.trail.shift();
+            }
+
+            // 3. 좌우 벽면 및 천장 충돌 판정
+            if (ball.x - ball.radius < 0) {
+                ball.x = ball.radius;
+                ball.vx = Math.abs(ball.vx) * 0.88;
+                ball.spin = -ball.spin * 0.8;
+                sound.playWallBounce();
+            } else if (ball.x + ball.radius > width) {
+                ball.x = width - ball.radius;
+                ball.vx = -Math.abs(ball.vx) * 0.88;
+                ball.spin = -ball.spin * 0.8;
+                sound.playWallBounce();
+            }
+
+            // 천장 닿을 시 살짝 튕겨 내려옴
+            if (ball.y - ball.radius < 0) {
+                ball.y = ball.radius;
+                ball.vy = Math.abs(ball.vy) * 0.65;
+                sound.playWallBounce();
+            }
+
+            // 4. 탁구채(라켓)와 공의 충돌 판정
+            const halfW = paddle.width / 2;
+            const halfH = paddle.height / 2;
+
+            // 공이 아래로 떨어지는 중이거나 라켓이 위로 강하게 치고 올라갈 때 판정
+            const withinX = Math.abs(ball.x - paddle.x) <= halfW + ball.radius * 0.85;
+            const withinY =
+                ball.y + ball.radius >= paddle.y - halfH &&
+                ball.y - ball.radius <= paddle.y + halfH + 14;
+
+            if (withinX && withinY && ball.vy > paddle.vy - 120) {
+                // 공 위치를 라켓 윗면으로 보정하여 겹침 방지
+                ball.y = paddle.y - halfH - ball.radius;
+
+                // 타격 지점 오프셋 (-1: 왼쪽 끝 ~ 0: 정중앙 ~ +1: 오른쪽 끝)
+                const hitOffset = (ball.x - paddle.x) / halfW;
+                const isPerfect = Math.abs(hitOffset) <= 0.28;
+
+                // 위로 튕겨 오르는 기본 속도 + 라켓 스윙 업워드 보너스
+                const swingBoost = Math.max(0, -paddle.vy * 0.35);
+                const baseBounceSpeed = (740 + Math.min(score * 3.5, 220)) * (isPerfect ? 1.06 : 0.98);
+                ball.vy = -Math.min(1150, baseBounceSpeed + swingBoost);
+
+                // 타격 위치와 라켓 이동 속도에 따른 좌우 각도 & 스핀 부여
+                ball.vx = hitOffset * 420 + paddle.vx * 0.25 + (Math.random() - 0.5) * 40;
+                ball.spin = (ball.vx * 0.015) + (hitOffset * 6);
+
+                // 점수 및 콤보 계산
+                if (isPerfect) {
+                    combo++;
+                } else {
+                    // 일반 타격은 콤보를 유지하거나 1로 시작
+                    combo = Math.max(1, combo);
+                }
+                if (combo > maxCombo) maxCombo = combo;
+
+                const comboBonus = isPerfect && combo >= 2 ? Math.min(Math.floor(combo / 2), 5) : 0;
+                const pointsEarned = 1 + comboBonus;
+                score += pointsEarned;
+
+                // UI 업데이트
+                scoreDisplay.textContent = score;
+                if (combo >= 2) {
+                    comboBadge.classList.remove('hidden');
+                    comboBadge.classList.add('flex');
+                    comboText.textContent = `x${combo}`;
+                    comboBadge.classList.remove('animate-pop');
+                    void comboBadge.offsetWidth; // 리플로우 트리거
+                    comboBadge.classList.add('animate-pop');
+                } else {
+                    comboBadge.classList.add('hidden');
+                    comboBadge.classList.remove('flex');
+                }
+
+                // 사운드 및 시각 효과
+                sound.playHit(combo, isPerfect);
+                spawnHitEffects(ball.x, paddle.y - halfH, isPerfect, pointsEarned);
+                screenShake = isPerfect ? 7 : 3.5;
+            }
+
+            // 5. 이펙트 파티클 업데이트
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 450 * dt;
+                p.alpha -= dt * 2.2;
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const r = ripples[i];
+                r.radius += (r.maxRadius - r.radius) * Math.min(1, dt * 12);
+                r.alpha -= dt * 2.5;
+                if (r.alpha <= 0) ripples.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.alpha -= dt * 1.35;
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+
+            // 6. 바닥 추락 (게임 오버) 체크
+            if (ball.y - ball.radius > height + 10) {
+                triggerGameOver();
+            }
+        }
+
+        // ==========================================
+        // 8. 캔버스 렌더링 (고품질 벡터 그래픽)
+        // ==========================================
+        function render() {
+            ctx.save();
+
+            // 타격 시 미세한 화면 진동 적용
+            if (screenShake > 0) {
+                const dx = (Math.random() - 0.5) * screenShake;
+                const dy = (Math.random() - 0.5) * screenShake;
+                ctx.translate(dx, dy);
+            }
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. 공의 잔상(Trail) 그리기
+            for (let i = 0; i < ball.trail.length; i++) {
+                const t = ball.trail[i];
+                const ratio = (i + 1) / ball.trail.length;
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, ball.radius * ratio * 0.75, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 165, 0, ${ratio * 0.22})`;
+                ctx.fill();
+            }
+
+            // 2. 충격파 링(Ripple) 그리기
+            ripples.forEach((r) => {
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = r.color;
+                ctx.globalAlpha = Math.max(0, r.alpha);
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            });
+
+            // 3. 탁구채(라켓) 그리기
+            ctx.save();
+            ctx.translate(paddle.x, paddle.y);
+            ctx.rotate(paddle.tilt);
+
+            const halfW = paddle.width / 2;
+            const halfH = paddle.height / 2;
+
+            // 라켓 그림자
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            ctx.beginPath();
+            ctx.roundRect(-halfW + 4, -halfH + 8, paddle.width, paddle.height, 11);
+            ctx.fill();
+
+            // 라켓 나무 블레이드 하단층 (합판 느낌)
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.roundRect(-halfW, -halfH + 3, paddle.width, paddle.height, 11);
+            ctx.fill();
+
+            // 라켓 손잡이 (하단 중앙)
+            const handleGrad = ctx.createLinearGradient(-12, halfH, 12, halfH + 34);
+            handleGrad.addColorStop(0, '#92400e');
+            handleGrad.addColorStop(0.5, '#b45309');
+            handleGrad.addColorStop(1, '#78350f');
+            ctx.fillStyle = handleGrad;
+            ctx.beginPath();
+            ctx.roundRect(-11, halfH - 2, 22, 34, [4, 4, 10, 10]);
+            ctx.fill();
+
+            // 라켓 빨간색 러버(Rubber) 표면
+            const rubberGrad = ctx.createLinearGradient(-halfW, -halfH, halfW, halfH);
+            rubberGrad.addColorStop(0, '#ef4444');
+            rubberGrad.addColorStop(0.5, '#dc2626');
+            rubberGrad.addColorStop(1, '#b91c1c');
+            ctx.fillStyle = rubberGrad;
+            ctx.beginPath();
+            ctx.roundRect(-halfW, -halfH, paddle.width, paddle.height - 2, 11);
+            ctx.fill();
+
+            // 퍼펙트 스윗스팟(중앙 가이드 존) 표시
+            const sweetW = paddle.width * 0.28;
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+            ctx.beginPath();
+            ctx.roundRect(-sweetW / 2, -halfH + 2, sweetW, 4, 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // 4. 탁구공 그리기 (입체 음영 + 3스타 로고 디테일)
+            ctx.save();
+            ctx.translate(ball.x, ball.y);
+
+            // 공 그림자 (라켓에 가까워질수록 진해짐)
+            const distToPaddle = Math.max(0, paddle.y - ball.y);
+            if (distToPaddle < 220) {
+                const shadowScale = 1 - distToPaddle / 220;
+                ctx.fillStyle = `rgba(0, 0, 0, ${0.25 * shadowScale})`;
+                ctx.beginPath();
+                ctx.ellipse(0, distToPaddle + 6, ball.radius * shadowScale, ball.radius * 0.35 * shadowScale, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.rotate(ball.rotation);
+
+            // 오렌지빛 공인구 그라데이션
+            const ballGrad = ctx.createRadialGradient(
+                -ball.radius * 0.32,
+                -ball.radius * 0.32,
+                ball.radius * 0.15,
+                0,
+                0,
+                ball.radius
+            );
+            ballGrad.addColorStop(0, '#fff7ed');
+            ballGrad.addColorStop(0.3, '#fb923c');
+            ballGrad.addColorStop(0.85, '#ea580c');
+            ballGrad.addColorStop(1, '#9a3412');
+
+            ctx.beginPath();
+            ctx.arc(0, 0, ball.radius, 0, Math.PI * 2);
+            ctx.fillStyle = ballGrad;
+            ctx.fill();
+
+            // 공 외곽선 및 스핀 확인용 마크
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+            ctx.font = 'bold 8px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('★★★', 0, 0);
+
+            ctx.restore();
+
+            // 5. 불꽃 파티클 그리기
+            particles.forEach((p) => {
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            // 6. 떠오르는 점수 텍스트 그리기
+            floatingTexts.forEach((ft) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.font = `900 ${Math.round(18 * ft.scale)}px 'Jua', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 9. 메인 게임 루프
+        // ==========================================
+        function gameLoop(timestamp) {
+            if (!isPlaying) return;
+
+            // 프레임 드랍 방지를 위한 최대 델타타임 제한 (최대 50ms)
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+
+            update(dt);
+            render();
+
+            if (isPlaying) {
+                animationFrameId = requestAnimationFrame(gameLoop);
+            }
+        }
+    </script>
+
+    <!-- ===== 아케이드 홈 버튼 (메인 메뉴로) ===== -->
+    <a id="arcadeHomeBtn" href="../index.html" aria-label="메인 메뉴로 돌아가기" title="메인 메뉴로 돌아가기"
+       style="position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:inline-flex;align-items:center;gap:4px;padding:6px 10px 6px 8px;border-radius:999px;background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.28);color:#fff;font:700 12px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:0.2px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,0.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;touch-action:manipulation;opacity:0.6;transition:opacity 0.15s ease,transform 0.15s ease;">🏠 홈</a>
+    <script>
+    (function () {
+        var btn = document.getElementById('arcadeHomeBtn');
+        if (!btn) return;
+        ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'mousedown', 'click'].forEach(function (type) {
+            btn.addEventListener(type, function (e) { e.stopPropagation(); }, { passive: true });
+        });
+        btn.addEventListener('pointerenter', function () { btn.style.opacity = '1'; });
+        btn.addEventListener('pointerleave', function () { btn.style.opacity = '0.6'; });
+        btn.addEventListener('pointerdown', function () { btn.style.transform = 'scale(0.94)'; });
+        btn.addEventListener('pointerup', function () { btn.style.transform = 'scale(1)'; });
+    })();
+    </script>
+</body>
+</html>

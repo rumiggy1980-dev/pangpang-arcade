@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>팡팡 미니게임 모음집 | 팡팡 아케이드</title>
+<meta name="description" content="탁구공 팡팡, 과일 짝꿍 바운스, 수박 만들기, 인류 진화까지! 설치 없이 바로 즐기는 4가지 미니게임 모음집.">
+<meta name="theme-color" content="#ff6b35">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="팡팡 아케이드">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #0f172a;
+        --bg2: #1b2440;
+        --accent: #ff6b35;
+        --accent2: #ffb703;
+        --card: rgba(255, 255, 255, 0.06);
+        --line: rgba(255, 255, 255, 0.12);
+        --text: #f8fafc;
+        --muted: #a8b3c7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        background:
+            radial-gradient(1200px 600px at 50% -10%, rgba(255, 107, 53, 0.28), transparent 60%),
+            radial-gradient(900px 500px at 100% 100%, rgba(99, 102, 241, 0.22), transparent 60%),
+            linear-gradient(180deg, var(--bg) 0%, #0b1120 100%);
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: 'Noto Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        -webkit-user-select: none;
+        padding:
+            calc(18px + env(safe-area-inset-top, 0px))
+            16px
+            calc(18px + env(safe-area-inset-bottom, 0px));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .wrap { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* ── 헤더 ── */
+    header { text-align: center; padding: 6px 0 2px; }
+    .logo-row {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 6px 14px; border-radius: 999px;
+        background: rgba(255, 107, 53, 0.14);
+        border: 1px solid rgba(255, 107, 53, 0.45);
+        color: var(--accent2);
+        font-size: 12px; font-weight: 700; letter-spacing: 0.6px;
+    }
+    h1 {
+        font-family: 'Jua', 'Noto Sans KR', system-ui, sans-serif;
+        font-size: 34px; line-height: 1.12; margin: 12px 0 6px;
+        letter-spacing: -0.5px;
+        background: linear-gradient(180deg, #fff 25%, #ffd8a8 100%);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent; color: #fff;
+        text-shadow: 0 6px 24px rgba(255, 107, 53, 0.35);
+    }
+    .subtitle { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .subtitle b { color: var(--accent2); font-weight: 700; }
+
+    /* ── 게임 카드 ── */
+    .games { display: flex; flex-direction: column; gap: 12px; }
+    .card {
+        position: relative; display: flex; align-items: center; gap: 13px;
+        text-decoration: none; color: inherit;
+        background:
+            radial-gradient(180px 100px at 0% 0%, var(--glow, rgba(255, 107, 53, 0.28)), transparent 72%),
+            var(--card);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 14px 14px 14px 15px;
+        overflow: hidden;
+        transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .card:active { transform: scale(0.985); }
+    @media (hover: hover) {
+        .card:hover { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.09); }
+    }
+    .thumb {
+        flex: 0 0 auto; width: 58px; height: 58px; border-radius: 18px;
+        display: grid; place-items: center; font-size: 30px; line-height: 1;
+        background: var(--thumb-bg, linear-gradient(135deg, #ff8a4c, #ff4d6d));
+        box-shadow: inset 0 -3px 10px rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
+    .info { flex: 1 1 auto; min-width: 0; position: relative; }
+    .info h2 {
+        font-family: 'Jua', 'Noto Sans KR', system-ui, sans-serif;
+        font-size: 17px; margin: 0 0 3px; letter-spacing: -0.2px; color: #fff;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .info p {
+        margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted);
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .play {
+        flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: linear-gradient(135deg, var(--accent), #ff9147);
+        color: #2a1408; font-size: 13px; line-height: 1; padding-left: 2px;
+        box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4), inset 0 -2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* ── 설치 배너 ── */
+    #installBar {
+        display: none; align-items: center; gap: 10px;
+        background: rgba(255, 183, 3, 0.12);
+        border: 1px solid rgba(255, 183, 3, 0.4);
+        border-radius: 16px; padding: 10px 12px;
+        font-size: 12px; color: #ffe9b3; line-height: 1.4;
+    }
+    #installBar.show { display: flex; }
+    #installBar button {
+        flex: 0 0 auto; border: 0; cursor: pointer;
+        background: var(--accent2); color: #33240a;
+        font-family: inherit; font-weight: 900; font-size: 12px;
+        padding: 8px 12px; border-radius: 999px;
+    }
+
+    /* ── 푸터 ── */
+    footer {
+        margin-top: 4px; padding: 14px 4px 6px;
+        border-top: 1px solid var(--line);
+        text-align: center; font-size: 11.5px; color: #8190a8; line-height: 1.8;
+    }
+    footer a { color: #b9c6db; text-decoration: underline; text-underline-offset: 2px; }
+    footer .dot { opacity: 0.45; margin: 0 6px; }
+    .version { font-size: 10.5px; color: #5f6d85; letter-spacing: 0.3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+    <header>
+        <div class="logo-row"><span>🎮</span><span>MINI GAME ARCADE</span></div>
+        <h1>팡팡 미니게임 모음집</h1>
+        <p class="subtitle">설치도 회원가입도 없이 <b>바로 플레이</b><br>4가지 미니게임을 골라 즐겨보세요!</p>
+    </header>
+
+    <div id="installBar">
+        <span>📲 홈 화면에 추가하면 앱처럼 오프라인에서도 즐길 수 있어요.</span>
+        <button id="installBtn" type="button">설치</button>
+    </div>
+
+    <main class="games" aria-label="게임 목록">
+
+        <a class="card" href="./games/pingpong.html" aria-label="탁구공 팡팡! 플레이"
+           style="--glow: rgba(255, 107, 53, 0.32); --thumb-bg: linear-gradient(135deg, #ff9a4c, #ff4d6d);">
+            <div class="thumb" aria-hidden="true">🏓</div>
+            <div class="info">
+                <h2>탁구공 팡팡!</h2>
+                <p>공을 계속 튕겨 올려요. 퍼펙트 콤보 팡!</p>
+            </div>
+            <div class="play" aria-hidden="true">▶</div>
+        </a>
+
+        <a class="card" href="./games/fruit-pair.html" aria-label="과일 짝꿍 바운스! 플레이"
+           style="--glow: rgba(255, 183, 3, 0.3); --thumb-bg: linear-gradient(135deg, #ffd166, #ff8a4c);">
+            <div class="thumb" aria-hidden="true">🍇</div>
+            <div class="info">
+                <h2>과일 짝꿍 바운스!</h2>
+                <p>같은 과일 2개를 부딪혀 짝꿍 팡! 생명 3개</p>
+            </div>
+            <div class="play" aria-hidden="true">▶</div>
+        </a>
+
+        <a class="card" href="./games/watermelon.html" aria-label="수박 만들기! 플레이"
+           style="--glow: rgba(74, 222, 128, 0.26); --thumb-bg: linear-gradient(135deg, #86efac, #22c55e);">
+            <div class="thumb" aria-hidden="true">🍉</div>
+            <div class="info">
+                <h2>수박 만들기!</h2>
+                <p>체리부터 수박까지, 10단계 과일 합치기</p>
+            </div>
+            <div class="play" aria-hidden="true">▶</div>
+        </a>
+
+        <a class="card" href="./games/evolution.html" aria-label="인류 진화: 신의 영역 플레이"
+           style="--glow: rgba(129, 140, 248, 0.3); --thumb-bg: linear-gradient(135deg, #a5b4fc, #6366f1);">
+            <div class="thumb" aria-hidden="true">🧬</div>
+            <div class="info">
+                <h2>인류 진화: 신의 영역</h2>
+                <p>원시세포에서 신의 영역까지, 11단계 진화</p>
+            </div>
+            <div class="play" aria-hidden="true">▶</div>
+        </a>
+
+    </main>
+
+    <footer>
+        <div>
+            <a href="./privacy.html">개인정보처리방침</a>
+            <span class="dot">·</span>
+            <span>문의: rumiggy1980@gmail.com</span>
+        </div>
+        <div>모든 게임은 기기 안에서만 실행되며, 점수는 이 기기에만 저장됩니다.</div>
+        <div class="version">v1.0.0 · 팡팡 아케이드</div>
+    </footer>
+
+</div>
+
+<script>
+    /* ── 서비스 워커 등록 (오프라인 지원) ── */
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('./sw.js').catch(function (err) {
+                console.warn('서비스 워커 등록 실패:', err);
+            });
+        });
+    }
+
+    /* ── 홈 화면 설치 배너 ── */
+    (function () {
+        var deferredPrompt = null;
+        var bar = document.getElementById('installBar');
+        var btn = document.getElementById('installBtn');
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (bar) bar.classList.add('show');
+        });
+
+        if (btn) {
+            btn.addEventListener('click', function () {
+                if (!deferredPrompt) { bar.classList.remove('show'); return; }
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.finally(function () {
+                    deferredPrompt = null;
+                    bar.classList.remove('show');
+                });
+            });
+        }
+
+        window.addEventListener('appinstalled', function () {
+            if (bar) bar.classList.remove('show');
+            deferredPrompt = null;
+        });
+    })();
+</script>
+</body>
+</html>
